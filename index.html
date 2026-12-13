@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Max Agro Controladoria</title>
+<title>Aimex Software Agro</title>
 <meta name="theme-color" content="#0b2447">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
@@ -58,13 +58,13 @@ td.n,th.n{text-align:right}tr.tot td{font-weight:700;background:#eef3f8}
 </style>
 </head>
 <body>
-<div id="login"><form id="loginForm"><h2 style="color:#0b2447;margin:0">MAX <span style="color:#1b8a4b">AGRO</span></h2><p class="mut">Controladoria e gestão pecuária</p>
+<div id="login"><form id="loginForm"><h2 style="color:#0b2447;margin:0">AIMEX <span style="color:#1b8a4b">SOFTWARE AGRO</span></h2><p class="mut">Controladoria e gestão pecuária</p>
 <input id="email" type="email" placeholder="E-mail" autocomplete="username" required>
 <input id="senha" type="password" placeholder="Senha" autocomplete="current-password" required>
-<button class="btn g">Entrar</button><button type="button" class="btn o" data-act="esqueci">Esqueci a senha</button></form></div>
+<button class="btn g">Entrar</button><button type="button" class="btn o" data-act="esqueci">Esqueci a senha</button><button type="button" class="btn o" data-act="solicitar">Solicitar acesso</button></form></div>
 <div id="app" hidden>
 <nav id="nav"></nav>
-<header><button id="menuBtn" data-act="menu">☰</button><h1>Max Agro<small>Controladoria e Gestão Pecuária</small></h1><select id="emp"></select><span id="net"></span></header>
+<header><button id="menuBtn" data-act="menu">☰</button><h1>Aimex Software Agro<small>Controladoria e Gestão Pecuária</small></h1><select id="emp"></select><span id="net"></span></header>
 <main id="main"></main>
 </div>
 <div id="toast"></div>
@@ -76,17 +76,17 @@ td.n,th.n{text-align:right}tr.tot td{font-weight:700;background:#eef3f8}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 /* ===================== CONFIGURAÇÃO ===================== */
-// Cole aqui a configuração do seu projeto Firebase. Enquanto estiver vazia, o sistema abre em MODO TESTE (dados só neste aparelho).
+// Projeto Firebase controladoria-acc08. Com apiKey vazia o sistema abre em MODO TESTE (dados só neste aparelho).
 const FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyAHQKs0nemihh8dKBovvPYEJVIioPX_E-A",
+  authDomain: "controladoria-acc08.firebaseapp.com",
+  projectId: "controladoria-acc08",
+  storageBucket: "controladoria-acc08.firebasestorage.app",
+  messagingSenderId: "763066778347",
+  appId: "1:763066778347:web:2bcada1123cdad73bff4ae"
 };
 const SUPER_ADMINS = ['agrosafra7@gmail.com','menezesapptec@gmail.com'];
-const APP_NOME = 'Max Agro Controladoria';
+const APP_NOME = 'Aimex Agro Controladoria';
 const ASSINATURA = 'AIMEX SOFTWARE AGRO';
 const LOCAL = !FIREBASE_CONFIG.apiKey;
 
@@ -190,6 +190,7 @@ const PAPEIS = {
   operacional:{nome:'Operacional', perms:{lotes:'e'}}
 };
 const isAdmin = () => S.user?.papel === 'admin';
+const isSuper = () => SUPER_ADMINS.includes(S.user?.email);
 const can = (m, lvl = 'v') => isAdmin() || (lvl === 'v' ? !!S.user?.perms?.[m] : S.user?.perms?.[m] === 'e');
 const veFinanceiro = () => ['dashboard','financeiro','relatorios','patrimonio','planejamento'].some(m => can(m));
 const mesesFechados = () => S.data.fechamento.find(f => f.id === 'config')?.meses || [];
@@ -1261,7 +1262,7 @@ V.config = () => {
   let h = tabs('cfg', [['usuarios','Usuários e permissões'],['empresas','Empresas'],['seguranca','Segurança e backup'],['historico','Histórico de alterações']]);
   const k = F.tab.cfg;
   if (k === 'usuarios') h += `<div class="bar">${btn('novoUser', '+ Usuário', 'g')}</div><div class="card">${table(['Nome','E-mail','Perfil','Situação',''], S.usuarios.map(u => [esc(u.nome), esc(u.email), PAPEIS[u.papel]?.nome, u.ativo === false ? 'bloqueado' : 'ativo', btn('editUser', '✎', 'o s', u.email) + (LOCAL ? '' : ' ' + btn('resetUser', 'Redefinir senha', 'o s', u.email))]))}${LOCAL ? '<p class="mut">Modo teste: os logins só passam a valer com o Firebase configurado.</p>' : ''}</div>`;
-  if (k === 'empresas') h += `<div class="bar">${btn('novaEmp', '+ Empresa', 'g')}</div><div class="card">${table(['Nome','CNPJ',''], S.empresas.map(e => [esc(e.nome), esc(e.cnpj), btn('editEmp', '✎', 'o s', e.id)]))}<p class="mut">Cada empresa tem dados separados. As propriedades (fazendas) ficam em Cadastros.</p></div>`;
+  if (k === 'empresas') h += `<div class="bar">${isSuper() ? btn('novaEmp', '+ Empresa', 'g') : ''}</div><div class="card">${table(['Nome','CNPJ',''], S.empresas.map(e => [esc(e.nome), esc(e.cnpj), btn('editEmp', '✎', 'o s', e.id)]))}<p class="mut">Cada empresa tem dados separados. As propriedades (fazendas) ficam em Cadastros.</p></div>`;
   if (k === 'seguranca') h += `<div class="card"><h3>Backup</h3><p class="mut">Baixa todos os dados desta empresa. Faça pelo menos uma vez por semana. ${LS.get('bkp_' + S.emp.id) ? 'Último: ' + br(LS.get('bkp_' + S.emp.id)) : 'Nenhum backup feito neste aparelho.'}</p><div class="acts" style="justify-content:flex-start">${btn('backup', 'Baixar backup', 'g')}${btn('restaurar', 'Restaurar backup', 'o')}</div></div>
     <div class="card"><h3>Senha</h3>${LOCAL ? '<p class="mut">Disponível com o Firebase configurado.</p>' : btn('resetUser', 'Receber e-mail para trocar minha senha', 'o', S.user.email)}</div>
     <div class="card"><h3>Dados de exemplo</h3><p class="mut">Preenche uma empresa vazia com os exemplos do projeto, para conferir as contas. Use numa empresa de teste.</p><div class="acts" style="justify-content:flex-start">${btn('exemplo', 'Carregar exemplo', 'o')}</div></div>`;
@@ -1278,7 +1279,7 @@ function formUser(email) {
     ...(u || LOCAL ? [] : [{k:'senha', l:'Senha inicial (mín. 6)', t:'password', req:true}]),
     {k:'papel', l:'Perfil', t:'select', opts:Object.entries(PAPEIS).map(([k, p]) => [k, p.nome])},
     {k:'socioId', l:'Qual sócio é este usuário', t:'select', opts:opts(S.data.socios), show:v => v.papel === 'socio'},
-    {k:'empresaTodas', l:'Acesso a todas as empresas (senão, só a atual)', t:'check', def:false},
+    ...(isSuper() ? [] : [{k:'empresaTodas', l:'Acesso a todas as suas empresas', t:'check', def:false}]),
     {k:'ativo', l:'Acesso liberado', t:'check'},
     {k:'custom', l:'Personalizar permissões', t:'check', full:true, show:v => v.papel !== 'admin'},
     ...MODULOS.filter(m => m[0] !== 'config').map(perm)
@@ -1295,11 +1296,13 @@ function formUser(email) {
       catch (e) { if (e.code !== 'auth/email-already-in-use') throw new Error(e.code === 'auth/weak-password' ? 'Senha com 6 caracteres ou mais.' : 'Não foi possível criar o login (precisa de internet).'); }
       await app2.auth().signOut();
     }
-    const empresas = d.empresaTodas ? S.empresas.map(e => e.id) : [...new Set([...(u?.empresas || []), S.emp.id])];
+    const tinhaTodas = !isSuper() && u && S.empresas.length > 1 && (u.empresas || []).length === S.empresas.length;
+    const empresas = d.empresaTodas ? S.empresas.map(e => e.id) : u?.empresas?.length && !tinhaTodas ? u.empresas : [S.emp.id];
     saveUser({email:mail, nome:d.nome, papel:d.papel, perms, socioId:d.papel === 'socio' ? d.socioId : '', empresas, ativo:d.ativo});
   });
 }
 function saveUser(u) {
+  u.empresaBase = u.empresas[0] || '';
   if (LOCAL) { const a = S.usuarios.filter(x => x.email !== u.email).concat(u); LS.set('usuarios', a); S.usuarios = a; refresh(); }
   else fdb.collection('usuarios').doc(u.email).set(u).catch(falha);
   audit('salvou usuário', 'usuarios', {id:u.email, nome:u.nome});
@@ -1312,7 +1315,7 @@ function formEmp(id) {
   form(e ? 'Editar empresa' : 'Nova empresa', [{k:'nome', l:'Nome', req:true, full:true}, {k:'cnpj', l:'CNPJ / CPF', full:true}], e || {}, d => {
     const o = {id:e?.id || uid(), ...d};
     if (LOCAL) { S.empresas = S.empresas.filter(x => x.id !== o.id).concat(o); LS.set('empresas', S.empresas); }
-    else fdb.collection('empresas').doc(o.id).set(o).catch(falha);
+    else fdb.collection('empresas').doc(o.id).set(o, {merge:true}).catch(falha);
     if (!e) { if (LOCAL) S.empresas = LS.get('empresas', []); else S.empresas = S.empresas.concat(o); abrirEmpresa(o.id); setTimeout(() => semear(), 600); }
     else { if (S.emp.id === o.id) S.emp = o; refresh(); }
   });
@@ -1321,7 +1324,7 @@ ACT.novaEmp = () => formEmp();
 ACT.editEmp = id => formEmp(id);
 ACT.backup = () => {
   const d = {app:APP_NOME, empresa:S.emp, em:new Date().toISOString(), dados:Object.fromEntries(COLS.map(c => [c, S.data[c]]))};
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(d)], {type:'application/json'})); a.download = `backup-max-agro-${hoje()}.json`; a.click();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(d)], {type:'application/json'})); a.download = `backup-aimex-agro-${hoje()}.json`; a.click();
   LS.set('bkp_' + S.emp.id, hoje()); toast('Backup baixado. Anexos (fotos) não vão no arquivo.'); refresh();
 };
 ACT.restaurar = () => {
@@ -1334,6 +1337,74 @@ ACT.restaurar = () => {
     });
   };
   i.click();
+};
+
+/* ===================== PAINEL GERAL (só o dono do sistema) ===================== */
+V.geral = () => {
+  if (!isSuper()) return '';
+  const h = tabs('ger', [['pedidos','Pedidos de acesso'],['clientes','Clientes'],['usuarios','Usuários']]), k = F.tab.ger;
+  const nomeEmp = id => S.empresas.find(e => e.id === id)?.nome || '';
+  const kp = `<div class="kpis">${kpi('Pedidos aguardando', (S.pedidos || []).length, 'a')}${kpi('Clientes ativos', S.empresas.filter(e => e.ativo !== false).length, 'g')}${kpi('Clientes bloqueados', S.empresas.filter(e => e.ativo === false).length, 'r')}${kpi('Usuários', S.usuarios.length)}</div>`;
+  if (k === 'pedidos') return kp + h + ((S.pedidos || []).map(p => `<div class="card"><h3>${esc(p.fazenda)}</h3><p>${esc(p.nome)} • ${esc(p.email)}</p><p class="mut">${esc(p.telefone)} • pedido em ${new Date(p.em).toLocaleDateString('pt-BR')}</p><div class="acts" style="justify-content:flex-start">${btn('aprovar', 'Liberar', 'g', p.email)}${btn('recusar', 'Recusar', 'o', p.email)}</div></div>`).join('') || '<div class="card">Nenhum pedido aguardando. Quem toca em "Solicitar acesso" na tela de entrada aparece aqui.</div>');
+  if (k === 'clientes') return kp + h + `<div class="bar">${btn('novaEmp', '+ Cliente', 'g')}</div><div class="card">${table(['Cliente','>Usuários','Situação',''], [...S.empresas].sort(by('nome')).map(e => [esc(e.nome), S.usuarios.filter(u => u.empresas?.includes(e.id)).length, tag(e.ativo === false ? 'vencido' : 'ok').replace(/>[a-z]+</, e.ativo === false ? '>bloqueado<' : '>ativo<'), btn('abrirCli', 'Abrir', 's', e.id) + ' ' + btn('travaEmp', e.ativo === false ? 'Liberar' : 'Bloquear', e.ativo === false ? 'g s' : 'r s', e.id) + ' ' + btn('editEmp', '✎', 'o s', e.id)]))}<p class="mut">Bloquear um cliente corta o acesso de todos os usuários dele. Os dados ficam guardados.</p></div>`;
+  return kp + h + `<div class="card">${table(['Nome','E-mail','Cliente','Perfil','Situação',''], [...S.usuarios].sort(by('nome')).map(u => [esc(u.nome), esc(u.email), esc((u.empresas || []).map(nomeEmp).filter(Boolean).join(', ')), PAPEIS[u.papel]?.nome, u.ativo === false ? tag('vencido').replace('>vencido<', '>bloqueado<') : tag('ok').replace('>ok<', '>ativo<'), SUPER_ADMINS.includes(u.email) ? '' : btn('travaUser', u.ativo === false ? 'Liberar' : 'Bloquear', u.ativo === false ? 'g s' : 'r s', u.email)]))}<p class="mut">Para mudar permissões, abra o cliente e vá em Configurações › Usuários.</p></div>`;
+};
+ACT.abrirCli = id => { tela = 'dashboard'; abrirEmpresa(id); window.scrollTo(0, 0); };
+ACT.travaEmp = id => {
+  const e = S.empresas.find(x => x.id === id), novo = e.ativo === false;
+  confirmar(`${novo ? 'Liberar' : 'Bloquear'} o cliente ${esc(e.nome)}?`, () => {
+    e.ativo = novo;
+    if (LOCAL) LS.set('empresas', S.empresas); else fdb.collection('empresas').doc(id).set({ativo:novo}, {merge:true}).catch(falha);
+    refresh();
+  });
+};
+ACT.travaUser = email => { const u = S.usuarios.find(x => x.email === email); confirmar(`${u.ativo === false ? 'Liberar' : 'Bloquear'} ${esc(u.nome)}?`, () => saveUser({...u, ativo:u.ativo === false})); };
+ACT.recusar = email => confirmar('Recusar este pedido?', () => fdb.collection('solicitacoes').doc(email).delete().catch(falha));
+ACT.aprovar = email => {
+  const p = S.pedidos.find(x => x.email === email);
+  form('Liberar acesso de ' + esc(p.nome), [
+    {k:'empresaId', l:'Cliente', t:'select', full:true, opts:opts(S.empresas, 'nome', 'Criar um cliente novo')},
+    {k:'fazenda', l:'Nome do cliente novo', req:true, full:true, show:v => !v.empresaId},
+    {k:'papel', l:'Perfil', t:'select', opts:Object.entries(PAPEIS).filter(x => x[0] !== 'socio').map(([k, x]) => [k, x.nome])}
+  ], {fazenda:p.fazenda, papel:'admin'}, async d => {
+    if (S.usuarios.some(u => u.email === email)) { toast('Este e-mail já tem usuário.', true); return false; }
+    const novo = !d.empresaId, id = d.empresaId || uid(), lote = fdb.batch();
+    if (novo) lote.set(fdb.collection('empresas').doc(id), {id, nome:d.fazenda, cnpj:'', ativo:true});
+    lote.set(fdb.collection('usuarios').doc(email), {email, nome:p.nome, papel:d.papel, perms:{...PAPEIS[d.papel].perms}, socioId:'', empresas:[id], empresaBase:id, ativo:true});
+    lote.delete(fdb.collection('solicitacoes').doc(email));
+    await lote.commit();                 // liberação precisa de internet
+    if (novo) { S.empresas = S.empresas.concat({id, nome:d.fazenda, cnpj:'', ativo:true}); abrirEmpresa(id); setTimeout(() => semear(), 800); }
+    toast('Acesso liberado.');
+  });
+};
+
+/* ===================== PEDIDO DE ACESSO ===================== */
+let cadastrando = false;
+const fPedido = [{k:'nome', l:'Seu nome', req:true, full:true}, {k:'fazenda', l:'Nome da fazenda / empresa', req:true, full:true}, {k:'telefone', l:'Telefone', full:true}];
+const gravaPedido = (email, d) => fdb.collection('solicitacoes').doc(email).set({email, nome:d.nome, fazenda:d.fazenda, telefone:d.telefone || '', em:new Date().toISOString()});
+function aguardando(email, temPedido, bloqueio) {
+  const m = modal(`<h3>${temPedido ? 'Pedido enviado' : 'Sem acesso liberado'}</h3><p>${temPedido ? 'Aguarde a liberação. Depois é só entrar novamente.' : 'O acesso de ' + esc(email) + ' não está liberado.'}</p><div class="acts">${temPedido || bloqueio ? '' : '<button class="btn g" data-ped>Pedir acesso</button>'}<button class="btn o" data-sair>Sair</button></div>`);
+  m.querySelector('[data-sair]').onclick = async () => { await auth.signOut(); location.reload(); };
+  const b = m.querySelector('[data-ped]');
+  if (b) b.onclick = () => form('Pedir acesso', fPedido, {}, async d => { await gravaPedido(email, d); m.remove(); aguardando(email, true); });
+}
+ACT.solicitar = () => {
+  if (LOCAL) return;
+  form('Solicitar acesso', [...fPedido, {k:'email', l:'E-mail', req:true, full:true}, {k:'senha', l:'Crie uma senha (mín. 6)', t:'password', req:true, full:true}], {}, async d => {
+    const email = d.email.toLowerCase();
+    if (SUPER_ADMINS.includes(email)) throw new Error('Use o botão Entrar.');
+    cadastrando = true;
+    try {
+      try { await auth.createUserWithEmailAndPassword(email, d.senha); }
+      catch (e) {
+        if (e.code !== 'auth/email-already-in-use') throw new Error(e.code === 'auth/weak-password' ? 'Senha com 6 caracteres ou mais.' : 'Não foi possível enviar. Confira o e-mail e a internet.');
+        try { await auth.signInWithEmailAndPassword(email, d.senha); } catch { throw new Error('Este e-mail já tem cadastro. Use Entrar ou Esqueci a senha.'); }
+      }
+      const u = await fdb.collection('usuarios').doc(email).get();
+      if (u.exists) { entrar(auth.currentUser); return; }
+      await gravaPedido(email, d); aguardando(email, true);
+    } finally { cadastrando = false; }
+  });
 };
 
 /* ---------- categorias iniciais e exemplo ---------- */
@@ -1368,12 +1439,12 @@ let tela = 'dashboard', pend;
 function refresh() { clearTimeout(pend); pend = setTimeout(render, 60); }
 function render() {
   if (!S.user || !S.emp) return;
-  const itens = MODULOS.filter(m => can(m[0]));
+  const itens = [...(isSuper() ? [['geral','Painel Geral']] : []), ...MODULOS.filter(m => can(m[0]))];
   if (!itens.some(m => m[0] === tela)) tela = itens[0]?.[0];
-  $('#nav').innerHTML = `<div class="brand">MAX <span>AGRO</span></div>${itens.map(m => `<a data-act="ir" data-id="${m[0]}" class="${m[0] === tela ? 'on' : ''}">${m[1]}</a>`).join('')}<a data-act="sair">Sair</a><p style="font-size:11px;opacity:.6;padding:12px">${esc(S.user.nome)}<br>${PAPEIS[S.user.papel]?.nome}<br><br>${ASSINATURA}</p>`;
+  $('#nav').innerHTML = `<div class="brand">AIMEX <span>SOFTWARE AGRO</span></div>${itens.map(m => `<a data-act="ir" data-id="${m[0]}" class="${m[0] === tela ? 'on' : ''}">${m[1]}${m[0] === 'geral' && S.pedidos?.length ? ' (' + S.pedidos.length + ')' : ''}</a>`).join('')}<a data-act="sair">Sair</a><p style="font-size:11px;opacity:.6;padding:12px">${esc(S.user.nome)}<br>${PAPEIS[S.user.papel]?.nome}</p>`;
   $('#emp').innerHTML = S.empresas.map(e => `<option value="${e.id}" ${e.id === S.emp.id ? 'selected' : ''}>${esc(e.nome)}</option>`).join('');
   const y = window.scrollY;
-  try { $('#main').innerHTML = `<h2>${MODULOS.find(m => m[0] === tela)?.[1] || ''}</h2>` + (tela ? V[tela]() : '<div class="card">Nenhum acesso liberado.</div>'); }
+  try { $('#main').innerHTML = `<h2>${itens.find(m => m[0] === tela)?.[1] || ''}</h2>` + (tela ? V[tela]() : '<div class="card">Nenhum acesso liberado.</div>'); }
   catch (e) { console.error(e); $('#main').innerHTML = `<div class="card">Erro ao montar a tela: ${esc(e.message)}</div>`; }
   window.scrollTo(0, y);
   net();
@@ -1408,6 +1479,8 @@ function abrirEmpresa(id) {
   S.emp = S.empresas.find(e => e.id === id) || S.empresas[0];
   LS.set('empAtual', S.emp.id); F.lote = null; F.socio = null;
   COLS.forEach(c => S.data[c] = []);
+  if (S.unsubU) { S.unsubU(); S.unsubU = null; }
+  if (!LOCAL && isAdmin() && !isSuper()) S.unsubU = fdb.collection('usuarios').where('empresaBase', '==', S.emp.id).onSnapshot(s => { S.usuarios = s.docs.map(d => d.data()); refresh(); }, e => console.warn('usuarios', e.code));
   if (LOCAL) COLS.forEach(c => S.data[c] = LS.get(S.emp.id + '_' + c, []));
   else COLS.filter(podeLer).forEach(c => {
     let q = colRef(c);
@@ -1424,19 +1497,24 @@ async function entrar(fu) {
   let u = null;
   try { u = (await fdb.collection('usuarios').doc(email).get()).data(); } catch (e) { console.warn(e); }
   if (sup) u = {...u, email, nome:u?.nome || 'Administrador', papel:'admin', ativo:true};
-  if (!u || u.ativo === false) { toast('Acesso não liberado. Fale com o administrador.', true); return auth.signOut(); }
+  if (!u || u.ativo === false) {
+    let ped = false; try { ped = (await fdb.collection('solicitacoes').doc(email).get()).exists; } catch (e) { console.warn(e); }
+    return aguardando(email, ped, !!u);
+  }
   S.user = u;
-  if (isAdmin()) {
-    S.unsub2 = fdb.collection('usuarios').onSnapshot(s => { S.usuarios = s.docs.map(d => d.data()); refresh(); });
+  if (sup) {
+    fdb.collection('usuarios').onSnapshot(s => { S.usuarios = s.docs.map(d => d.data()); refresh(); }, e => console.warn('usuarios', e.code));
+    fdb.collection('solicitacoes').onSnapshot(s => { S.pedidos = s.docs.map(d => d.data()); refresh(); }, e => console.warn('pedidos', e.code));
     const s = await fdb.collection('empresas').get(); S.empresas = s.docs.map(d => d.data());
     if (!S.empresas.length) { const e = {id:'principal', nome:'Minha Empresa', cnpj:''}; await fdb.collection('empresas').doc(e.id).set(e); S.empresas = [e]; }
   } else {
     const docs = await Promise.all((u.empresas || []).map(id => fdb.collection('empresas').doc(id).get().catch(() => null)));
-    S.empresas = docs.filter(d => d?.exists).map(d => d.data());
-    if (!S.empresas.length) { toast('Nenhuma empresa liberada para este usuário.', true); return; }
+    S.empresas = docs.filter(d => d?.exists).map(d => d.data()).filter(e => e.ativo !== false);
+    if (!S.empresas.length) return aguardando(email, false, true);
   }
+  if (sup) tela = 'geral';
   mostrarApp(); abrirEmpresa(LS.get('empAtual'));
-  if (isAdmin()) { const s = await colRef('categorias').limit(1).get(); if (s.empty) { S.data.categorias = []; semear(); } }
+  if (isAdmin() && S.emp.ativo !== false) { const s = await colRef('categorias').limit(1).get(); if (s.empty) { S.data.categorias = []; semear(); } }
 }
 function init() {
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1455,7 +1533,7 @@ function init() {
     catch { toast(navigator.onLine ? 'E-mail ou senha incorretos.' : 'Sem internet para entrar.', true); }
   };
   ACT.esqueci = () => { const e = $('#email').value.trim(); e ? ACT.resetUser(e) : toast('Digite seu e-mail primeiro.', true); };
-  auth.onAuthStateChanged(u => { if (u) entrar(u); });
+  auth.onAuthStateChanged(u => { if (u && !cadastrando) entrar(u); });
 }
 init();
 
