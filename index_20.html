@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Max Agro Controladoria</title>
+<meta name="theme-color" content="#0b2447">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<style>
+:root{--navy:#0b2447;--navy2:#19376d;--green:#1b8a4b;--red:#c0392b;--amber:#b7791f;--bg:#f3f6f9;--card:#fff;--line:#dde3ea;--mut:#66758a;--txt:#152238}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--navy);color:#fff;display:flex;gap:10px;align-items:center;padding:10px 14px;position:sticky;top:0;z-index:5}
+header h1{font-size:16px;flex:1;line-height:1.2}header h1 small{display:block;font-weight:400;font-size:11px;opacity:.7}
+header select{background:var(--navy2);border:0;color:#fff;border-radius:8px;padding:6px;max-width:42vw}
+#net{font-size:11px;padding:3px 8px;border-radius:20px;background:var(--green)}#net.off{background:var(--amber)}
+#menuBtn{background:none;border:0;color:#fff;font-size:22px}
+nav{position:fixed;top:0;bottom:0;left:0;width:220px;background:var(--navy);color:#fff;padding:14px 8px;overflow:auto;transform:translateX(-100%);transition:.2s;z-index:20}
+nav.open{transform:none;box-shadow:0 0 40px #0008}
+nav a{display:block;padding:11px 12px;border-radius:8px;cursor:pointer;color:#dbe6f5}nav a.on{background:var(--green);color:#fff}
+nav .brand{font-weight:800;font-size:18px;padding:4px 12px 14px}nav .brand span{color:#4fd18b}
+main{padding:14px;max-width:1200px;margin:0 auto}
+@media(min-width:900px){nav{transform:none}#menuBtn{display:none}header,main{margin-left:220px}main{margin-right:auto}}
+h2{font-size:19px;margin:4px 0 12px}h3{font-size:15px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--navy2);border-radius:10px;padding:10px}
+.kpi>span{font-size:12px;color:var(--mut);display:block}.kpi b{font-size:17px}.kpi.g{border-left-color:var(--green)}.kpi.r{border-left-color:var(--red)}.kpi.a{border-left-color:var(--amber)}
+.pos{color:var(--green)}.neg{color:var(--red)}.mut{color:var(--mut);font-size:12px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
+.tabs button{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 14px}.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.btn{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer}.btn.g{background:var(--green)}.btn.r{background:var(--red)}.btn.o{background:#fff;color:var(--navy);border:1px solid var(--navy)}.btn.s{padding:5px 9px;font-size:12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:end}
+.bar label{font-size:11px;color:var(--mut);display:block}
+.bar input,.bar select{border:1px solid var(--line);border-radius:8px;padding:7px;background:#fff;max-width:100%}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{color:var(--mut);font-size:11px;text-transform:uppercase}
+td.n,th.n{text-align:right}tr.tot td{font-weight:700;background:#eef3f8}
+.tag{font-size:11px;padding:2px 8px;border-radius:20px;background:#e8edf3}.tag.pago,.tag.recebido,.tag.ok{background:#dcf3e6;color:#146c3a}.tag.vencido{background:#fbe1de;color:#96281b}.tag.parcial,.tag.pendente{background:#fdf0d5;color:#8a5a10}
+.modal{position:fixed;inset:0;background:#0b244799;z-index:30;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:12px}
+.modal>div{background:#fff;border-radius:14px;width:100%;max-width:720px;padding:16px;margin:auto}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}.form .full{grid-column:1/-1}
+@media(max-width:560px){.form{grid-template-columns:1fr}}
+.form label{font-size:12px;color:var(--mut);display:block;margin-bottom:3px}
+.form input,.form select,.form textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px;background:#fff}
+.form input[type=checkbox]{width:auto;margin-right:6px}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:30px;z-index:50;max-width:92vw;display:none}#toast.err{background:var(--red)}
+#login{min-height:100vh;background:linear-gradient(150deg,var(--navy),var(--navy2) 60%,var(--green));display:flex;align-items:center;justify-content:center;padding:20px}
+#login form{background:#fff;border-radius:16px;padding:24px;width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px}
+#login input{border:1px solid var(--line);border-radius:8px;padding:11px}
+.legend{display:flex;gap:14px;font-size:12px;margin-top:6px;flex-wrap:wrap}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
+.alert{border-left:4px solid var(--amber);background:#fff8e8;padding:8px 10px;border-radius:6px;margin-bottom:6px;font-size:13px}.alert.r{border-color:var(--red);background:#fdeeec}
+[hidden]{display:none!important}
+
+</style>
+</head>
+<body>
+<div id="login"><form id="loginForm"><h2 style="color:#0b2447;margin:0">MAX <span style="color:#1b8a4b">AGRO</span></h2><p class="mut">Controladoria e gestão pecuária</p>
+<input id="email" type="email" placeholder="E-mail" autocomplete="username" required>
+<input id="senha" type="password" placeholder="Senha" autocomplete="current-password" required>
+<button class="btn g">Entrar</button><button type="button" class="btn o" data-act="esqueci">Esqueci a senha</button></form></div>
+<div id="app" hidden>
+<nav id="nav"></nav>
+<header><button id="menuBtn" data-act="menu">☰</button><h1>Max Agro<small>Controladoria e Gestão Pecuária</small></h1><select id="emp"></select><span id="net"></span></header>
+<main id="main"></main>
+</div>
+<div id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+/* ===================== CONFIGURAÇÃO ===================== */
+// Cole aqui a configuração do seu projeto Firebase. Enquanto estiver vazia, o sistema abre em MODO TESTE (dados só neste aparelho).
+const FIREBASE_CONFIG = {
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
+};
+const SUPER_ADMINS = ['agrosafra7@gmail.com','menezesapptec@gmail.com'];
+const APP_NOME = 'Max Agro Controladoria';
+const ASSINATURA = 'AIMEX SOFTWARE AGRO';
+const LOCAL = !FIREBASE_CONFIG.apiKey;
+
+/* ===================== UTILIDADES ===================== */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+const num = v => {
+  if (typeof v === 'number') return isFinite(v) ? v : 0;
+  let s = String(v ?? '').replace(/[R$\s%]/g, '');
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+  const n = parseFloat(s); return isFinite(n) ? n : 0;
+};
+const r2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+const brl = n => (n || 0).toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+const fmt = (n, d = 2) => (n || 0).toLocaleString('pt-BR', {minimumFractionDigits:d, maximumFractionDigits:d});
+const iso = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+const hoje = () => iso(new Date());
+const dt = s => new Date(s + 'T12:00:00');
+const br = s => s ? s.split('-').reverse().join('/') : '';
+const mes = s => (s || '').slice(0, 7);
+const addDias = (s, n) => { const d = dt(s); d.setDate(d.getDate() + n); return iso(d); };
+const addMes = (s, n) => { const d = dt(s), dia = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + n); d.setDate(Math.min(dia, new Date(d.getFullYear(), d.getMonth()+1, 0).getDate())); return iso(d); };
+const fimMes = m => iso(new Date(+m.slice(0,4), +m.slice(5,7), 0, 12));
+const diasEntre = (a, b) => Math.round((dt(b) - dt(a)) / 864e5);
+const MESES = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const nomeMes = m => MESES[+m.slice(5,7)-1] + '/' + m.slice(2,4);
+const sum = (arr, f) => arr.reduce((a, x) => a + (f ? f(x) : x), 0);
+const by = (k, desc) => (a, b) => String(a[k] ?? '').localeCompare(String(b[k] ?? ''), 'pt-BR', {numeric:true}) * (desc ? -1 : 1);
+let toastT;
+function toast(msg, err) { const t = $('#toast'); t.textContent = msg; t.className = err ? 'err' : ''; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = 'none', err ? 6000 : 2800); }
+
+/* ===================== DADOS ===================== */
+const COLS = ['categorias','contatos','contas','centros','propriedades','lancamentos','transferencias','socios','movSocios','lotes','movAnimais','pesagens','bens','cotacoes','planejados','fechamento','logs'];
+const S = { user:null, emp:null, empresas:[], usuarios:[], data:{}, unsub:[] };
+COLS.forEach(c => S.data[c] = []);
+let fdb = null, auth = null;
+
+const LS = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem('mx_' + k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('mx_' + k, JSON.stringify(v)); } catch { toast('Sem espaço no aparelho para salvar (modo teste).', true); } }
+};
+const colRef = c => fdb.collection('empresas').doc(S.emp.id).collection(c);
+const falha = e => toast('Não foi possível salvar: ' + (e.code === 'permission-denied' ? 'sem permissão ou mês fechado.' : e.message), true);
+
+// Gravações nunca esperam o servidor: offline, o Firestore guarda e sincroniza depois (ids gerados aqui evitam duplicidade).
+function save(col, obj, quiet) {
+  const o = JSON.parse(JSON.stringify(obj));
+  o.id = o.id || uid();
+  o.updatedAt = new Date().toISOString(); o.updatedBy = S.user.email;
+  const antes = S.data[col]?.find(x => x.id === o.id);
+  if (!quiet && col !== 'logs') audit(antes ? 'alterou' : 'criou', col, o, antes);
+  if (LOCAL) {
+    const a = LS.get(S.emp.id + '_' + col, []), i = a.findIndex(x => x.id === o.id);
+    i < 0 ? a.push(o) : a[i] = o; LS.set(S.emp.id + '_' + col, a);
+    if (S.data[col]) { S.data[col] = a; refresh(); }
+  } else colRef(col).doc(o.id).set(o).catch(falha);
+  return o;
+}
+function remove(col, id, quiet) {
+  const antes = S.data[col]?.find(x => x.id === id);
+  if (!quiet) audit('excluiu', col, antes || {id}, antes);
+  if (LOCAL) { const a = LS.get(S.emp.id + '_' + col, []).filter(x => x.id !== id); LS.set(S.emp.id + '_' + col, a); if (S.data[col]) { S.data[col] = a; refresh(); } }
+  else colRef(col).doc(id).delete().catch(falha);
+}
+function audit(acao, col, obj, antes) {
+  const resumo = obj.descricao || obj.nome || obj.codigo || obj.finalidade || obj.tipo || obj.id;
+  const det = antes && acao === 'alterou' ? Object.keys(obj).filter(k => !k.startsWith('updated') && JSON.stringify(obj[k]) !== JSON.stringify(antes[k])).join(', ') : '';
+  save('logs', {id:uid(), em:new Date().toISOString(), por:S.user.email, acao, col, ref:obj.id, resumo:String(resumo).slice(0,120), campos:det, valor:obj.valor ?? null}, true);
+}
+async function getAnexo(id) {
+  if (LOCAL) return LS.get(S.emp.id + '_anexos', []).find(x => x.id === id);
+  const d = await colRef('anexos').doc(id).get(); return d.data();
+}
+function lerAnexo(file) {
+  return new Promise((ok, no) => {
+    const fr = new FileReader();
+    fr.onerror = no;
+    fr.onload = () => {
+      if (!file.type.startsWith('image/')) return file.size > 700000 ? no(new Error('PDF acima de 700 KB. Envie uma foto do comprovante.')) : ok({nome:file.name, tipo:file.type, data:fr.result});
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, 1400 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = img.width * k; c.height = img.height * k; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        ok({nome:file.name, tipo:'image/jpeg', data:c.toDataURL('image/jpeg', .7)});
+      };
+      img.onerror = no; img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+
+/* ===================== PERMISSÕES ===================== */
+const MODULOS = [['dashboard','Início'],['financeiro','Financeiro'],['socios','Sócios'],['lotes','Lotes'],['patrimonio','Patrimônio'],['planejamento','Planejamento'],['relatorios','Relatórios'],['cadastros','Cadastros'],['config','Configurações']];
+const PAPEIS = {
+  admin:{nome:'Administrador', perms:Object.fromEntries(MODULOS.map(m => [m[0],'e']))},
+  gestor:{nome:'Gestor', perms:{dashboard:'v',financeiro:'e',lotes:'e',patrimonio:'e',planejamento:'e',relatorios:'v',cadastros:'e'}},
+  financeiro:{nome:'Financeiro', perms:{dashboard:'v',financeiro:'e',relatorios:'v',cadastros:'e'}},
+  socio:{nome:'Sócio', perms:{socios:'v'}},
+  operacional:{nome:'Operacional', perms:{lotes:'e'}}
+};
+const isAdmin = () => S.user?.papel === 'admin';
+const can = (m, lvl = 'v') => isAdmin() || (lvl === 'v' ? !!S.user?.perms?.[m] : S.user?.perms?.[m] === 'e');
+const veFinanceiro = () => ['dashboard','financeiro','relatorios','patrimonio','planejamento'].some(m => can(m));
+const mesesFechados = () => S.data.fechamento.find(f => f.id === 'config')?.meses || [];
+function bloqueado(...datas) {
+  const f = mesesFechados(), m = datas.filter(Boolean).map(mes).find(x => f.includes(x));
+  if (m) toast('O mês ' + nomeMes(m + '-01') + ' está fechado. Reabra em Relatórios › Fechamento.', true);
+  return !!m;
+}
+const mesesDe = o => [...new Set([o.data, o.competencia, o.dataOperacao, ...(o.pagamentos || []).map(p => p.data)].filter(Boolean).map(mes))];
+
+/* ===================== INTERFACE ===================== */
+const ACT = {};
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && ACT[b.dataset.act]) { e.preventDefault(); ACT[b.dataset.act](b.dataset.id, b.dataset.x, b); } });
+const btn = (act, label, cls = '', id = '', x = '') => `<button type="button" class="btn ${cls}" data-act="${act}" data-id="${esc(id)}" data-x="${esc(x)}">${label}</button>`;
+function table(cols, rows, foot) {
+  if (!rows.length) return '<p class="mut">Nenhum registro.</p>';
+  const cls = c => c.startsWith('>') ? ' class="n"' : '';
+  return `<div class="tw"><table><thead><tr>${cols.map(c => `<th${cls(c)}>${c.replace(/^>/,'')}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((v,i) => `<td${cls(cols[i])}>${v}</td>`).join('')}</tr>`).join('')}${foot ? `<tr class="tot">${foot.map((v,i) => `<td${cls(cols[i])}>${v}</td>`).join('')}</tr>` : ''}</tbody></table></div>`;
+}
+const kpi = (l, v, cls = '') => `<div class="kpi ${cls}"><span>${l}</span><b>${v}</b></div>`;
+const tag = s => `<span class="tag ${s}">${s}</span>`;
+const opts = (arr, label = 'nome', vazio = '—') => [...(vazio === null ? [] : [['', vazio]]), ...arr.map(x => [x.id, x[label]])];
+const nomeDe = (col, id) => { const x = S.data[col].find(y => y.id === id); return x ? (x.nome || x.codigo) : ''; };
+
+function modal(html) {
+  const m = document.createElement('div'); m.className = 'modal'; m.innerHTML = '<div>' + html + '</div>';
+  m.addEventListener('click', e => { if (e.target.closest('[data-close]')) m.remove(); });
+  document.body.appendChild(m); return m;
+}
+// Formulário genérico: fields = [{k,l,t,opts,req,full,show,def,hint}]
+function form(titulo, fields, val, onSave, extra = '') {
+  val = val || {};
+  const input = f => {
+    let v = val[f.k] ?? f.def ?? '';
+    const a = `name="${f.k}" ${f.req ? 'data-req="1"' : ''}`;
+    if (f.t === 'select') return `<select ${a}>${f.opts.map(o => { const [k, l] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(k)}" ${String(k) === String(v) ? 'selected' : ''}>${esc(l)}</option>`; }).join('')}</select>`;
+    if (f.t === 'textarea') return `<textarea ${a} rows="3">${esc(v)}</textarea>`;
+    if (f.t === 'check') return `<input type="checkbox" ${a} ${v ? 'checked' : ''}>`;
+    if (f.t === 'file') return `<input type="file" ${a} accept="image/*,application/pdf">`;
+    if (f.t === 'money' || f.t === 'number') { if (typeof v === 'number') v = String(r2(v)).replace('.', ','); return `<input ${a} inputmode="decimal" value="${esc(v)}">`; }
+    return `<input type="${f.t || 'text'}" ${a} value="${esc(v)}">`;
+  };
+  const m = modal(`<h3>${titulo}</h3><form class="form" novalidate>${fields.map(f => f.t === 'title' ? `<div class="full"><h3 style="margin-top:8px">${f.l}</h3></div>` : `<div class="${f.full ? 'full' : ''}" data-f="${f.k}"><label>${f.l}${f.req ? ' *' : ''}</label>${input(f)}${f.hint ? `<div class="mut">${f.hint}</div>` : ''}</div>`).join('')}</form>${extra}<div class="acts"><button class="btn o" data-close>Cancelar</button><button class="btn g" data-ok>Salvar</button></div>`);
+  const fm = m.querySelector('form');
+  const read = () => Object.fromEntries(fields.filter(f => f.t !== 'title').map(f => {
+    const el = fm.elements[f.k];
+    return [f.k, f.t === 'check' ? el.checked : f.t === 'file' ? el.files[0] : (f.t === 'money' || f.t === 'number') ? num(el.value) : el.value.trim()];
+  }));
+  const vis = () => { const v = read(); fields.forEach(f => { if (f.show) m.querySelector(`[data-f="${f.k}"]`).hidden = !f.show(v); }); };
+  fm.addEventListener('change', vis); vis();
+  const ok = m.querySelector('[data-ok]');
+  ok.addEventListener('click', async () => {
+    const v = read();
+    for (const f of fields) if (f.req && !(f.show && !f.show(v)) && !v[f.k]) return toast('Preencha: ' + f.l, true);
+    ok.disabled = true;
+    try { if (await onSave(v) !== false) m.remove(); } catch (e) { toast(e.message, true); }
+    ok.disabled = false;
+  });
+  return m;
+}
+function confirmar(msg, fn) {
+  const m = modal(`<h3>Confirmar</h3><p>${msg}</p><div class="acts"><button class="btn o" data-close>Não</button><button class="btn r" data-ok>Sim</button></div>`);
+  m.querySelector('[data-ok]').onclick = () => { m.remove(); fn(); };
+}
+
+/* gráfico de barras em SVG */
+function chart(labels, series) {
+  const W = Math.max(320, labels.length * 56), H = 190, vals = series.flatMap(s => s.data), max = Math.max(1, ...vals), min = Math.min(0, ...vals);
+  const y = v => 10 + (max - v) / (max - min) * (H - 35), bw = 40 / series.length;
+  let s = `<div class="tw"><svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:${Math.min(W, 640)}px;max-height:260px">`;
+  labels.forEach((l, i) => {
+    const x = i * (W / labels.length) + (W / labels.length - 40) / 2;
+    series.forEach((se, j) => { const v = se.data[i] || 0; s += `<rect x="${x + j*bw}" y="${Math.min(y(v), y(0))}" width="${bw-2}" height="${Math.abs(y(v) - y(0))}" rx="2" fill="${v < 0 ? '#c0392b' : se.color}"><title>${se.name} ${l}: ${brl(v)}</title></rect>`; });
+    s += `<text x="${x+20}" y="${H-6}" font-size="10" text-anchor="middle" fill="#66758a">${l}</text>`;
+  });
+  s += `<line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="#aab4c2"/></svg></div>`;
+  return s + `<div class="legend">${series.map(se => `<span><i style="background:${se.color}"></i>${se.name}</span>`).join('')}</div>`;
+}
+
+/* ===================== EXPORTAÇÃO ===================== */
+// rel = {titulo, sub, sec:[{nome, cols:[], rows:[[...]]}]}  números em rows são formatados como dinheiro; textos ficam como estão.
+const cel = v => typeof v === 'number' ? brl(v) : String(v ?? '');
+function exportPDF(rel) {
+  if (!window.jspdf) return toast('Biblioteca de PDF ainda não carregou. Conecte à internet uma vez.', true);
+  const larga = rel.sec.some(s => s.cols.length > 6), doc = new jspdf.jsPDF({orientation: larga ? 'l' : 'p'}), W = doc.internal.pageSize.getWidth();
+  doc.setFillColor(11,36,71).rect(0, 0, W, 22, 'F'); doc.setTextColor(255).setFontSize(14).text(rel.titulo, 12, 10);
+  doc.setFontSize(9).text([S.emp.nome, rel.sub].filter(Boolean).join('  •  '), 12, 17); doc.setTextColor(20);
+  let y = 30;
+  rel.sec.forEach(s => {
+    if (s.nome) { if (y > doc.internal.pageSize.getHeight() - 35) { doc.addPage(); y = 16; } doc.setFontSize(11).text(s.nome, 12, y); y += 2; }
+    doc.autoTable({startY: y + 1, head:[s.cols], body: s.rows.length ? s.rows.map(r => r.map(cel)) : [['Sem registros']], styles:{fontSize: larga ? 7.5 : 8.5, cellPadding:1.6}, headStyles:{fillColor:[27,138,75]}, margin:{left:12, right:12, bottom:16},
+      didParseCell: d => { if (d.section === 'body' && typeof s.rows[d.row.index]?.[d.column.index] === 'number') d.cell.styles.halign = 'right'; }});
+    y = doc.lastAutoTable.finalY + 8;
+  });
+  const n = doc.getNumberOfPages();
+  for (let i = 1; i <= n; i++) { doc.setPage(i); const h = doc.internal.pageSize.getHeight(); doc.setFontSize(8).setTextColor(100).text(ASSINATURA, 12, h - 7); doc.text(i + '/' + n, W - 12, h - 7, {align:'right'}); }
+  doc.save(rel.titulo.replace(/[^\p{L}\d ]/gu, '') + '.pdf');
+}
+function exportXLSX(rel) {
+  if (!window.XLSX) return toast('Biblioteca de Excel ainda não carregou. Conecte à internet uma vez.', true);
+  const wb = XLSX.utils.book_new();
+  rel.sec.forEach((s, i) => {
+    const ws = XLSX.utils.aoa_to_sheet([[rel.titulo], [S.emp.nome + (rel.sub ? ' - ' + rel.sub : '')], [], s.cols, ...s.rows.map(r => r.map(v => typeof v === 'number' ? r2(v) : v))]);
+    ws['!cols'] = s.cols.map(() => ({wch:18}));
+    XLSX.utils.book_append_sheet(wb, ws, (s.nome || 'Relatório').replace(/[\\\/\?\*\[\]:]/g,' ').slice(0, 28) + (rel.sec.length > 1 ? ' ' + (i+1) : ''));
+  });
+  XLSX.writeFile(wb, rel.titulo.replace(/[^\p{L}\d ]/gu, '') + '.xlsx');
+}
+/* ===================== MOTOR DE CÁLCULO ===================== */
+const GRUPOS = [['aquisicao','Aquisição de animais'],['nutricao','Nutrição'],['sanidade','Sanidade'],['fretes','Fretes e taxas'],['operacional','Operacional'],['financeira','Financeira']];
+const CRITERIOS = [['nenhum','Não ratear (despesa da empresa)'],['cab_dia','Cabeças-dia'],['cabecas','Quantidade de animais'],['peso','Peso vivo'],['ua','Unidade animal (UA)'],['consumo','Consumo efetivo'],['percentual','Percentual personalizado'],['fixo','Valor fixo']];
+const catDe = l => S.data.categorias.find(c => c.id === l.categoriaId);
+const grupoDe = l => catDe(l)?.grupo || 'operacional';
+
+/* lançamentos */
+const pagoPrincipal = (l, ate) => sum((l.pagamentos || []).filter(p => !ate || p.data <= ate), p => p.valor + (p.desconto || 0));
+const saldoLanc = (l, ate) => r2(l.valor - pagoPrincipal(l, ate));
+const caixaPg = p => p.valor + (p.juros || 0) + (p.multa || 0);
+function statusLanc(l) {
+  if (saldoLanc(l) <= 0.004) return l.tipo === 'receita' ? 'recebido' : 'pago';
+  if (l.vencimento && l.vencimento < hoje()) return 'vencido';
+  return (l.pagamentos || []).length ? 'parcial' : 'pendente';
+}
+
+/* caixa: todas as movimentações efetivas de dinheiro */
+const SINAL_SOCIO = {aporte:1, retirada:-1, lucro:-1, adiantamento:-1, reembolso:-1, outro_entrada:1, outro_saida:-1};
+const TIPOS_SOCIO = [['aporte','Aporte'],['retirada','Retirada de capital'],['lucro','Distribuição de lucros'],['adiantamento','Adiantamento'],['reembolso','Reembolso ao sócio'],['outro_entrada','Outra entrada'],['outro_saida','Outra saída']];
+function movimentos() {
+  const out = [];
+  S.data.lancamentos.forEach(l => (l.pagamentos || []).forEach(p => out.push({data:p.data, contaId:p.contaId, valor:(l.tipo === 'receita' ? 1 : -1) * caixaPg(p), desc:l.descricao, tipo:l.tipo, grupo:grupoDe(l), ref:l.id, pg:p})));
+  S.data.movSocios.filter(m => m.status !== 'previsto').forEach(m => out.push({data:m.data, contaId:m.contaId, valor:SINAL_SOCIO[m.tipo] * m.valor, desc:(TIPOS_SOCIO.find(t => t[0] === m.tipo)?.[1] || '') + ' - ' + nomeDe('socios', m.socioId), tipo:'socio', sub:m.tipo, ref:m.id, pg:m}));
+  S.data.transferencias.forEach(t => {
+    out.push({data:t.data, contaId:t.de, valor:-t.valor, desc:'Transferência para ' + nomeDe('contas', t.para), tipo:'transf', ref:t.id, pg:t, lado:'de'});
+    out.push({data:t.data, contaId:t.para, valor:t.valor, desc:'Transferência de ' + nomeDe('contas', t.de), tipo:'transf', ref:t.id, pg:t, lado:'para'});
+  });
+  return out.sort(by('data'));
+}
+const saldoInicial = (contaId, ate) => sum(S.data.contas.filter(c => (!contaId || c.id === contaId) && (!ate || !c.dataSaldo || c.dataSaldo <= ate)), c => c.saldoInicial || 0);
+const saldoCaixa = (ate = hoje(), contaId) => r2(saldoInicial(contaId, ate) + sum(movimentos().filter(m => m.data <= ate && (!contaId || m.contaId === contaId)), m => m.valor));
+
+/* resumo de caixa de um período */
+function caixaPeriodo(de, ate) {
+  const mv = movimentos().filter(m => m.data >= de && m.data <= ate);
+  const s = f => r2(sum(mv.filter(f), m => Math.abs(m.valor)));
+  const o = {
+    inicial: saldoCaixa(addDias(de, -1)),
+    receitas: s(m => m.tipo === 'receita'),
+    despesas: s(m => m.tipo === 'despesa' && m.grupo !== 'aquisicao'),
+    aquisicao: s(m => m.tipo === 'despesa' && m.grupo === 'aquisicao'),
+    aportes: s(m => m.sub === 'aporte'),
+    retiradas: s(m => m.tipo === 'socio' && m.valor < 0),
+    outrasSocios: s(m => m.sub === 'outro_entrada'),
+    aberturas: r2(sum(S.data.contas.filter(c => c.dataSaldo >= de && c.dataSaldo <= ate), c => c.saldoInicial || 0)),
+    final: saldoCaixa(ate)
+  };
+  o.operacional = r2(o.receitas - o.despesas);
+  return o;
+}
+
+/* ---------- animais ---------- */
+function eventosLote(l) {
+  const ev = [{data:l.dataEntrada, q:l.qtdInicial || 0, ord:0}];
+  S.data.movAnimais.forEach(m => {
+    const q = m.qtd || 0;
+    if (m.loteId === l.id) {
+      if (m.tipo === 'entrada') ev.push({data:m.data, q, ord:1, m});
+      else if (['saida','venda','morte','transf_lote'].includes(m.tipo)) ev.push({data:m.data, q:-q, ord:2, m});
+      else if (m.tipo === 'ajuste') ev.push({data:m.data, q, ord:1, m});
+    }
+    if (m.tipo === 'transf_lote' && m.destinoLoteId === l.id) ev.push({data:m.data, q, ord:1, m});
+  });
+  return ev.sort((a, b) => a.data.localeCompare(b.data) || a.ord - b.ord);
+}
+const cabecas = (ev, ate) => sum(ev.filter(e => e.data <= ate), e => e.q);
+function cabDias(ev, de, ate) {          // dias [de, ate], inclusive
+  if (ate < de) return 0;
+  let q = 0, ini = de, tot = 0;
+  for (const e of ev) {
+    if (e.data <= de) { q += e.q; continue; }
+    if (e.data > ate) break;
+    tot += Math.max(0, q) * diasEntre(ini, e.data); ini = e.data; q += e.q;
+  }
+  return tot + Math.max(0, q) * (diasEntre(ini, ate) + 1);
+}
+const pesagensDe = id => S.data.pesagens.filter(p => p.loteId === id).sort(by('data'));
+function pesoEm(l, ate) { const p = pesagensDe(l.id).filter(x => x.data <= ate).pop(); return p ? p.pesoMedio : (l.pesoEntrada || 0); }
+
+/* ---------- rateio ---------- */
+function rateioDe(l, lotes, evs) {
+  if (l.tipo !== 'despesa' || l.loteId) return {};
+  const crit = l.rateio || catDe(l)?.rateio || 'nenhum';
+  if (crit === 'nenhum' || grupoDe(l) === 'aquisicao') return {};
+  const map = l.rateioMap || {};
+  if (crit === 'fixo') return Object.fromEntries(Object.entries(map).filter(e => e[1] > 0));
+  if (crit === 'percentual') return Object.fromEntries(Object.entries(map).filter(e => e[1] > 0).map(([k, v]) => [k, l.valor * v / 100]));
+  const m = mes(l.competencia), de = m + '-01', ate = fimMes(m), dias = diasEntre(de, ate) + 1, w = {};
+  lotes.forEach(lt => {
+    const ev = evs[lt.id]; let v = 0;
+    if (crit === 'consumo') v = map[lt.id] || 0;
+    else if (crit === 'cab_dia') v = cabDias(ev, de, ate);
+    else if (crit === 'cabecas') v = Math.max(0, cabecas(ev, ate));
+    else { v = cabDias(ev, de, ate) / dias * pesoEm(lt, ate); if (crit === 'ua') v /= 450; }
+    if (v > 0) w[lt.id] = v;
+  });
+  const tot = sum(Object.values(w));
+  return tot ? Object.fromEntries(Object.entries(w).map(([k, v]) => [k, l.valor * v / tot])) : {};
+}
+
+/* ---------- custo, resultado e indicadores por lote ---------- */
+function precoMercado(loteId, ate) {
+  const c = S.data.cotacoes.filter(x => x.data <= ate).sort(by('data'));
+  return c.filter(x => x.loteId === loteId).pop()?.precoArroba || c.filter(x => !x.loteId).pop()?.precoArroba || S.data.lotes.find(l => l.id === loteId)?.precoArroba || 0;
+}
+function calcular(ate = '9999-12-31') {
+  const ref = ate > hoje() ? hoje() : ate;
+  const lotes = S.data.lotes.filter(l => l.dataEntrada <= ate);
+  const evs = Object.fromEntries(lotes.map(l => [l.id, eventosLote(l)]));
+  const R = {}; lotes.forEach(l => R[l.id] = {lote:l, ev:evs[l.id], custos:[], receitas:[]});
+  const naoAlocado = [];                        // despesas da empresa (vão direto ao resultado)
+  S.data.lancamentos.filter(l => l.competencia <= ate).forEach(l => {
+    if (l.tipo === 'receita') { if (R[l.loteId]) R[l.loteId].receitas.push(l); return; }
+    const g = grupoDe(l);
+    if (l.loteId && R[l.loteId]) { R[l.loteId].custos.push({data:l.competencia, grupo:g, valor:l.valor, desc:l.descricao, ref:l.id}); return; }
+    const rt = rateioDe(l, lotes, evs); let alocado = 0;
+    Object.entries(rt).forEach(([id, v]) => { if (R[id]) { R[id].custos.push({data:l.competencia, grupo:g, valor:v, desc:l.descricao + ' (rateio)', ref:l.id}); alocado += v; } });
+    const resto = r2(l.valor - alocado);
+    if (resto > 0.004) naoAlocado.push({l, valor:resto, grupo:g});
+  });
+  // aquisição informada no cadastro do lote, quando não há lançamento de compra
+  Object.values(R).forEach(x => {
+    if (!x.custos.some(c => c.grupo === 'aquisicao') && x.lote.valorTotal) x.custos.push({data:x.lote.dataEntrada, grupo:'aquisicao', valor:x.lote.valorTotal, desc:'Aquisição (cadastro do lote)', abertura:true});
+  });
+  // transferências entre lotes levam o custo médio por cabeça
+  S.data.movAnimais.filter(m => m.tipo === 'transf_lote' && m.data <= ate).sort(by('data')).forEach(m => {
+    const o = R[m.loteId], d = R[m.destinoLoteId]; if (!o || !d) return;
+    const antes = sum(o.ev.filter(e => e.data < m.data || (e.data === m.data && e.ord < 2)), e => e.q);
+    if (antes <= 0) return;
+    const v = sum(o.custos.filter(c => c.data <= m.data), c => c.valor) * Math.min(1, m.qtd / antes);
+    o.custos.push({data:m.data, grupo:'transferencia', valor:-v, desc:'Transferência p/ ' + d.lote.codigo});
+    d.custos.push({data:m.data, grupo:'transferencia', valor:v, desc:'Transferência de ' + o.lote.codigo});
+  });
+  Object.values(R).forEach(x => indicadores(x, ate, ref));
+  return {lotes:R, naoAlocado};
+}
+function indicadores(x, ate, ref) {
+  const l = x.lote, ev = x.ev;
+  const movs = S.data.movAnimais.filter(m => m.loteId === l.id && m.data <= ate).sort(by('data'));
+  const vendas = movs.filter(m => m.tipo === 'venda');
+  const q = t => sum(movs.filter(m => m.tipo === t), m => m.qtd);
+  x.vivos = cabecas(ev, ate);
+  x.entradas = sum(ev.filter(e => e.data <= ate && e.q > 0), e => e.q);
+  x.vendidos = sum(vendas, v => v.qtd); x.mortes = q('morte'); x.transferidos = q('transf_lote');
+  const zerou = x.vivos <= 0 && ev.filter(e => e.data <= ate).length > 1;
+  x.fim = zerou ? ev.filter(e => e.data <= ate && e.q < 0).pop()?.data || ref : ref;
+  x.dias = Math.max(0, diasEntre(l.dataEntrada, x.fim));
+  x.cabDias = cabDias(ev, l.dataEntrada, x.fim);
+  const g = k => sum(x.custos.filter(c => c.grupo === k), c => c.valor);
+  x.custo = sum(x.custos, c => c.valor);
+  x.aquisicao = g('aquisicao'); x.nutricao = g('nutricao'); x.sanidade = g('sanidade'); x.fretes = g('fretes');
+  x.operacional = x.custo - x.aquisicao - x.nutricao - x.sanidade - x.fretes;   // inclui transferências
+  x.receita = sum(x.receitas, r => r.valor);
+  // custo dos animais vendidos (baixa proporcional do estoque)
+  let liberado = 0; x.cmv = [];
+  let zero = null;
+  const saidas = movs.filter(m => ['venda','morte','saida','transf_lote','ajuste'].includes(m.tipo));
+  saidas.forEach(m => {
+    const antes = sum(ev.filter(e => e.data < m.data || (e.data === m.data && e.ord < 2)), e => e.q);
+    const depois = cabecas(ev, m.data);
+    if (depois <= 0 && !zero) zero = m.data;
+    if (m.tipo !== 'venda' && depois > 0) return;
+    const ac = sum(x.custos.filter(c => c.data <= m.data), c => c.valor);
+    const v = depois <= 0 ? ac - liberado : Math.max(0, (ac - liberado) * Math.min(1, m.qtd / Math.max(1, antes)));
+    if (Math.abs(v) > 0.004) { x.cmv.push({data:m.data, valor:v}); liberado += v; }
+  });
+  if (zero) x.custos.filter(c => c.data > zero).forEach(c => { x.cmv.push({data:c.data, valor:c.valor}); liberado += c.valor; });
+  x.custoVendido = sum(x.cmv, c => c.valor);
+  x.estoqueCusto = r2(x.custo - x.custoVendido);
+  // peso e arrobas
+  const pe = l.pesoEntrada || 0, rend = (l.rendimento || 52) / 100, rendE = (l.rendimentoEntrada || 50) / 100;
+  const pVend = x.vendidos ? sum(vendas, v => v.qtd * v.pesoMedio) / x.vendidos : 0;
+  x.pesoAtual = x.vivos > 0 ? pesoEm(l, ref) : (pVend || pesoEm(l, ref));
+  const pesag = pesagensDe(l.id).filter(p => p.data <= ref).pop();
+  const fimPeso = x.vivos > 0 ? (pesag?.data || l.dataEntrada) : x.fim;
+  const diasPeso = diasEntre(l.dataEntrada, fimPeso);
+  const medidos = x.vivos > 0 ? !!pesag : !!x.vendidos;
+  x.gmd = diasPeso > 0 && medidos ? (x.pesoAtual - pe) / diasPeso : 0;
+  x.gmdCarcaca = diasPeso > 0 && medidos ? (x.pesoAtual * rend - pe * rendE) / diasPeso : 0;
+  x.arrobasVendidas = sum(vendas, v => v.qtd * v.pesoMedio * (v.rendimento || l.rendimento || 52) / 100 / 15);
+  const n = x.vendidos + Math.max(0, x.vivos);
+  const kgGanho = medidos ? (x.pesoAtual - pe) * n : 0;
+  const arrProd = medidos ? (x.pesoAtual * rend - pe * rendE) * n / 15 : 0;
+  const prodCusto = x.custo - x.aquisicao;
+  x.custoCab = x.entradas ? x.custo / x.entradas : 0;
+  x.nutDia = x.cabDias ? x.nutricao / x.cabDias : 0;
+  x.opDia = x.cabDias ? (x.custo - x.aquisicao - x.nutricao) / x.cabDias : 0;
+  x.custoKg = kgGanho > 0 ? prodCusto / kgGanho : 0;
+  x.custoArrProd = arrProd > 0 ? prodCusto / arrProd : 0;
+  x.custoArrCom = x.arrobasVendidas ? x.custoVendido / x.arrobasVendidas : 0;
+  // equilíbrio: custo total / arrobas totais (vendidas + em estoque no peso atual ou previsto)
+  const pesoProj = x.vivos > 0 ? Math.max(x.pesoAtual, l.pesoSaida || 0) : 0;
+  const arrTot = x.arrobasVendidas + Math.max(0, x.vivos) * pesoProj * rend / 15;
+  x.equilibrio = arrTot ? x.custo / arrTot : 0;
+  // mercado e resultado
+  const preco = precoMercado(l.id, ref);
+  x.mercado = x.vivos > 0 ? (preco ? x.vivos * x.pesoAtual * rend / 15 * preco : x.estoqueCusto) : 0;
+  x.resultado = x.receita - x.custoVendido;
+  x.lucroCab = x.vendidos ? x.resultado / x.vendidos : 0;
+  x.margem = x.receita ? x.resultado / x.receita : 0;
+  x.roi = x.custoVendido > 0 ? x.resultado / x.custoVendido : 0;
+  const diasRoi = x.vendidos ? diasEntre(l.dataEntrada, vendas[vendas.length-1].data) : x.dias;
+  x.rentMes = diasRoi > 0 && x.roi > -1 ? Math.pow(1 + x.roi, 30 / diasRoi) - 1 : 0;
+}
+
+/* ---------- DRE gerencial (competência) ---------- */
+function dre(de, ate) {
+  const c = calcular(ate), dentro = d => d >= de && d <= ate;
+  const rec = {}, desp = {};
+  S.data.lancamentos.filter(l => l.tipo === 'receita' && dentro(l.competencia)).forEach(l => { const k = catDe(l)?.nome || 'Sem categoria'; rec[k] = (rec[k] || 0) + l.valor; });
+  const cmv = sum(Object.values(c.lotes), x => sum(x.cmv.filter(v => dentro(v.data)), v => v.valor));
+  c.naoAlocado.filter(n => dentro(n.l.competencia) && n.grupo !== 'aquisicao').forEach(n => { const k = catDe(n.l)?.nome || 'Sem categoria'; desp[k] = (desp[k] || 0) + n.valor; });
+  let enc = 0, descR = 0, descD = 0;
+  S.data.lancamentos.forEach(l => (l.pagamentos || []).filter(p => dentro(p.data)).forEach(p => {
+    const e = (p.juros || 0) + (p.multa || 0);
+    if (l.tipo === 'despesa') { enc += e; descD += p.desconto || 0; } else { enc -= e; descR += p.desconto || 0; }
+  }));
+  const receita = sum(Object.values(rec)), despesas = sum(Object.values(desp)), financeiro = descD - descR - enc;
+  return {rec, desp, receita, cmv, bruto:receita - cmv, despesas, financeiro, resultado:receita - cmv - despesas + financeiro};
+}
+
+/* ---------- balanço patrimonial ---------- */
+const TIPOS_BEM = [['insumo','Estoque de insumos'],['maquina','Máquinas'],['equipamento','Equipamentos'],['veiculo','Veículos'],['instalacao','Instalações'],['outro_ativo','Outros ativos'],['divida','Dívidas'],['obrigacao','Obrigações financeiras']];
+const PASSIVOS = ['divida','obrigacao'];
+function valorBem(b, ate) {
+  if (b.data > ate || (b.dataBaixa && b.dataBaixa <= ate)) return 0;
+  const v = (b.qtd || 1) * (b.valorUnit || 0);
+  return Math.max(0, v * (1 - (b.depreciacao || 0) / 100 * Math.max(0, diasEntre(b.data, ate)) / 365));
+}
+function balanco(ate = hoje()) {
+  const c = calcular(ate);
+  const aberto = t => sum(S.data.lancamentos.filter(l => l.tipo === t && (l.dataOperacao || l.competencia) <= ate), l => Math.max(0, saldoLanc(l, ate)));
+  const bens = Object.fromEntries(TIPOS_BEM.map(([k]) => [k, sum(S.data.bens.filter(b => b.tipo === k), b => valorBem(b, ate))]));
+  const caixa = saldoCaixa(ate), receber = aberto('receita'), pagar = aberto('despesa');
+  const rebanho = sum(Object.values(c.lotes), x => x.estoqueCusto), mercado = sum(Object.values(c.lotes), x => x.mercado);
+  const outros = sum(TIPOS_BEM.filter(t => !PASSIVOS.includes(t[0])), t => bens[t[0]]);
+  const ativo = caixa + receber + rebanho + outros, passivo = pagar + bens.divida + bens.obrigacao, pl = ativo - passivo;
+  return {caixa, receber, pagar, rebanho, mercado, bens, ativo, passivo, pl, plMercado:pl - rebanho + mercado, lotes:c.lotes};
+}
+
+/* ---------- sócios ---------- */
+function extratoSocio(id, ate = '9999-12-31') {
+  const mv = S.data.movSocios.filter(m => m.socioId === id && m.data <= ate).sort(by('data'));
+  const s = t => sum(mv.filter(m => m.tipo === t && m.status !== 'previsto'), m => m.valor);
+  const o = {mv, aportes:s('aporte'), retiradas:s('retirada'), lucros:s('lucro'), adiantamentos:s('adiantamento'), reembolsos:s('reembolso'), previstos:sum(mv.filter(m => m.tipo === 'aporte' && m.status === 'previsto'), m => m.valor)};
+  o.pendentes = sum(mv.filter(m => m.tipo === 'aporte' && m.status === 'previsto' && m.data < hoje()), m => m.valor);
+  o.saldo = o.aportes - o.retiradas;        // lucros, adiantamentos e reembolsos não reduzem capital
+  return o;
+}
+
+/* ---------- projeção de caixa ---------- */
+function projecao(n = 12, cen = {preco:0, custo:0}) {
+  const ini = mes(hoje()), meses = Array.from({length:n}, (_, i) => mes(addMes(ini + '-01', i)));
+  const P = meses.map(m => ({m, receber:0, pagar:0, abate:0, nutricao:0, planRec:0, planDesp:0, aportes:0}));
+  const idx = d => { const m = mes(d); if (m < ini) return 0; return meses.indexOf(m); };
+  const add = (d, k, v) => { const i = idx(d); if (i >= 0) P[i][k] += v; };
+  S.data.lancamentos.forEach(l => { const s = saldoLanc(l); if (s > 0.004) add(l.vencimento || l.competencia, l.tipo === 'receita' ? 'receber' : 'pagar', s); });
+  S.data.movSocios.filter(m => m.status === 'previsto' && m.tipo === 'aporte').forEach(m => add(m.data, 'aportes', m.valor));
+  const c = calcular(hoje());
+  Object.values(c.lotes).filter(x => x.vivos > 0).forEach(x => {
+    const l = x.lote, venda = l.previsaoVenda && l.previsaoVenda > hoje() ? l.previsaoVenda : null;
+    const custoDia = (l.custoDiario || x.nutDia) * (1 + cen.custo / 100);
+    meses.forEach((m, i) => {
+      const de = i ? m + '-01' : hoje(), ate = venda && mes(venda) === m ? venda : fimMes(m);
+      if (venda && de > venda) return;
+      P[i].nutricao += custoDia * x.vivos * (diasEntre(de, ate) + 1);
+    });
+    const preco = (l.precoArroba || precoMercado(l.id, hoje())) * (1 + cen.preco / 100);
+    if (venda && preco) add(venda, 'abate', x.vivos * (l.pesoSaida || x.pesoAtual) * (l.rendimento || 52) / 100 / 15 * preco);
+  });
+  S.data.planejados.forEach(p => {
+    for (let i = 0; i < Math.max(1, p.repetir || 1); i++) {
+      const d = addMes(p.data, i);
+      if (mes(d) >= ini) add(d, p.tipo === 'receita' ? 'planRec' : 'planDesp', p.valor);
+    }
+  });
+  let saldo = saldoCaixa(hoje());
+  P.forEach(p => { p.entradas = p.receber + p.abate + p.planRec + p.aportes; p.saidas = p.pagar + p.nutricao + p.planDesp; saldo += p.entradas - p.saidas; p.saldo = saldo; });
+  return P;
+}
+/* ===================== INÍCIO E FINANCEIRO ===================== */
+const V = {};                       // telas
+const F = {mes:mes(hoje()), tab:{}, q:'', status:''};
+const tabs = (key, list) => { if (!list.some(t => t[0] === F.tab[key])) F.tab[key] = list[0][0]; return `<div class="tabs">${list.map(t => `<button data-act="tab" data-id="${key}" data-x="${t[0]}" class="${F.tab[key] === t[0] ? 'on' : ''}">${t[1]}</button>`).join('')}</div>`; };
+ACT.tab = (k, v) => { F.tab[k] = v; F.q = ''; F.status = ''; render(); };
+const cor = v => `<span class="${v < 0 ? 'neg' : 'pos'}">${brl(v)}</span>`;
+const pct = v => fmt(v * 100) + '%';
+
+V.dashboard = () => {
+  const m = F.mes, fim = fimMes(m), ref = fim > hoje() && m === mes(hoje()) ? hoje() : fim;
+  const c = caixaPeriodo(m + '-01', fim), b = balanco(ref), ano = m.slice(0, 4);
+  const socios = S.data.socios.map(s => extratoSocio(s.id, fim));
+  const ult = Array.from({length:6}, (_, i) => mes(addMes(m + '-01', i - 5)));
+  const per = ult.map(x => caixaPeriodo(x + '-01', fimMes(x)));
+  const venc = S.data.lancamentos.filter(l => saldoLanc(l) > 0.004 && l.vencimento && l.vencimento <= addDias(hoje(), 7)).sort(by('vencimento'));
+  const proj = projecao(12), falta = proj.find(p => p.saldo < 0);
+  return `<div class="bar"><div><label>Período</label><input type="month" value="${m}" data-change="mes"></div></div>
+  <div class="kpis">
+   ${kpi('Saldo em caixa', brl(saldoCaixa(ref)), 'g')}${kpi('Receitas do mês', brl(c.receitas), 'g')}${kpi('Despesas do mês', brl(c.despesas), 'r')}
+   ${kpi('Aportes no mês', brl(c.aportes))}${kpi('Resultado de caixa operacional', cor(c.operacional))}${kpi('Contas a pagar', brl(b.pagar), 'a')}
+   ${kpi('Contas a receber', brl(b.receber), 'a')}${kpi('Resultado do exercício ' + ano, cor(dre(ano + '-01-01', ref).resultado))}${kpi('Patrimônio líquido', brl(b.pl))}
+   ${kpi('Capital líquido dos sócios', brl(sum(socios, s => s.saldo)))}${kpi('Rebanho (custo)', brl(b.rebanho))}${kpi('Rebanho (mercado)', brl(b.mercado))}
+  </div>
+  ${falta ? `<div class="alert r">Falta de caixa prevista em <b>${nomeMes(falta.m + '-01')}</b>. Necessidade de capital: <b>${brl(-Math.min(...proj.map(p => p.saldo)))}</b></div>` : ''}
+  ${venc.slice(0, 6).map(l => `<div class="alert ${l.vencimento < hoje() ? 'r' : ''}">${l.vencimento < hoje() ? 'Vencido' : 'Vence'} ${br(l.vencimento)}: ${esc(l.descricao)}, <b>${brl(saldoLanc(l))}</b> a ${l.tipo === 'receita' ? 'receber' : 'pagar'}</div>`).join('')}
+  ${venc.length > 6 ? `<p class="mut">e mais ${venc.length - 6} vencimentos.</p>` : ''}
+  <div class="card"><h3>Receitas x despesas (caixa)</h3>${chart(ult.map(x => nomeMes(x + '-01')), [{name:'Receitas', color:'#1b8a4b', data:per.map(p => p.receitas)}, {name:'Despesas', color:'#19376d', data:per.map(p => p.despesas)}])}</div>
+  <div class="card"><h3>Resultado econômico por lote</h3>${table(['Lote','>Cabeças','>Custo','>Receita','>Resultado','>ROI'], Object.values(b.lotes).map(x => [esc(x.lote.codigo), x.vivos, brl(x.custo), brl(x.receita), x.vendidos ? cor(x.resultado) : '<span class="mut">em andamento</span>', x.vendidos ? pct(x.roi) : '—']))}</div>`;
+};
+
+/* ---------- lançamentos ---------- */
+const FORMAS = ['PIX','Dinheiro','Boleto','Transferência','Cartão de crédito','Cartão de débito','Cheque','Outro'];
+function formLanc(tipo, id, pre) {
+  const l = id ? S.data.lancamentos.find(x => x.id === id) : null;
+  if (l && bloqueado(l.competencia)) return;
+  const rec = tipo === 'receita';
+  const cats = S.data.categorias.filter(c => c.tipo === tipo && (c.ativo !== false || c.id === l?.categoriaId)).sort(by('nome'));
+  const lotes = [...S.data.lotes].sort(by('codigo'));
+  const subs = [...new Set(cats.flatMap(c => c.subcategorias || []))].sort();
+  const v = l ? {...l} : {competencia:hoje(), dataOperacao:hoje(), vencimento:hoje(), parcelas:1, ...pre};
+  if (l?.rateioMap) lotes.forEach(x => v['rt_' + x.id] = l.rateioMap[x.id] || '');
+  const critEf = x => x.rateio || S.data.categorias.find(c => c.id === x.categoriaId)?.rateio || 'nenhum';
+  form(`${l ? 'Editar' : 'Lançar'} ${tipo}`, [
+    {k:'descricao', l:'Descrição', req:true, full:true},
+    {k:'categoriaId', l:'Categoria', t:'select', req:true, opts:opts(cats)},
+    {k:'sub', l:'Subcategoria', t:'select', opts:['', ...subs]},
+    {k:'pessoaId', l:rec ? 'Cliente / comprador' : 'Fornecedor', t:'select', opts:opts(S.data.contatos.filter(c => c.tipo === (rec ? 'cliente' : 'fornecedor')).sort(by('nome')))},
+    {k:'valor', l:'Valor total (R$)', t:'money', req:true},
+    {k:'dataOperacao', l:rec ? 'Data da operação' : 'Data da compra', t:'date', req:true},
+    {k:'competencia', l:'Data de competência', t:'date', req:true},
+    {k:'vencimento', l:'Vencimento (1ª parcela)', t:'date', req:true},
+    ...(l ? [] : [{k:'parcelas', l:'Parcelas (mensais)', t:'number'},
+      {k:'quitado', l:rec ? 'Já foi recebido' : 'Já foi pago', t:'check'},
+      {k:'dataPg', l:rec ? 'Data do recebimento' : 'Data do pagamento', t:'date', def:hoje(), show:x => x.quitado}]),
+    {k:'forma', l:rec ? 'Forma de recebimento' : 'Forma de pagamento', t:'select', opts:['', ...FORMAS]},
+    {k:'contaId', l:'Conta bancária ou caixa', t:'select', opts:opts(S.data.contas)},
+    {k:'loteId', l:'Lote vinculado', t:'select', opts:opts(lotes, 'codigo')},
+    {k:'centroId', l:'Centro de custo', t:'select', opts:opts(S.data.centros)},
+    ...(rec ? [] : [{k:'rateio', l:'Critério de rateio', t:'select', show:x => !x.loteId, opts:[['', 'Padrão da categoria'], ...CRITERIOS], full:true},
+      ...lotes.map(x => ({k:'rt_' + x.id, l:`Lote ${x.codigo}: consumo / % / valor`, t:'number', show:y => !y.loteId && ['consumo','percentual','fixo'].includes(critEf(y))}))]),
+    {k:'arquivo', l:'Nota fiscal ou comprovante' + (l?.anexoId ? ' (já tem anexo; envie para trocar)' : ''), t:'file', full:true},
+    {k:'obs', l:'Observações', t:'textarea', full:true}
+  ], v, async d => {
+    const {arquivo, parcelas, quitado, dataPg, ...dados} = d;
+    if (dados.valor <= 0) { toast('Informe um valor maior que zero.', true); return false; }
+    if (quitado && !dados.contaId) { toast('Escolha a conta que movimentou o dinheiro.', true); return false; }
+    const rateioMap = {}; Object.keys(dados).filter(k => k.startsWith('rt_')).forEach(k => { if (dados[k]) rateioMap[k.slice(3)] = dados[k]; delete dados[k]; });
+    if (!rec && !dados.loteId) {
+      const crit = critEf(dados), tot = sum(Object.values(rateioMap));
+      if (crit === 'percentual' && tot > 100.001) { toast('Os percentuais somam mais de 100%.', true); return false; }
+      if (crit === 'fixo' && tot > dados.valor + .01) { toast('Os valores fixos passam do total.', true); return false; }
+    }
+    if (bloqueado(dados.competencia, quitado ? dataPg : null)) return false;
+    let anexoId = l?.anexoId || '';
+    if (arquivo) anexoId = save('anexos', await lerAnexo(arquivo), true).id;
+    if (l) {
+      const pago = pagoPrincipal(l);
+      if (dados.valor < pago - .004) { toast('Já há ' + brl(pago) + ' baixados; o valor não pode ser menor.', true); return false; }
+      const o = {...l, ...dados, rateioMap, anexoId}; o.meses = mesesDe(o); save('lancamentos', o);
+    } else {
+      const n = Math.max(1, Math.min(120, Math.round(parcelas) || 1)), grupo = n > 1 ? uid() : '';
+      const base = Math.floor(dados.valor / n * 100) / 100;
+      for (let i = 0; i < n; i++) {
+        const valor = i === n - 1 ? r2(dados.valor - base * (n - 1)) : base;
+        const o = {...dados, id:uid(), tipo, valor, rateioMap, anexoId, grupo, parcela:i + 1, totalParcelas:n, vencimento:addMes(dados.vencimento, i), pagamentos:[]};
+        if (crit0(dados) === 'fixo') o.rateioMap = Object.fromEntries(Object.entries(rateioMap).map(([k, x]) => [k, r2(x * valor / dados.valor)]));
+        if (quitado && i === 0) o.pagamentos = [{id:uid(), data:dataPg, valor, contaId:dados.contaId, forma:dados.forma}];
+        o.meses = mesesDe(o); save('lancamentos', o);
+      }
+    }
+    toast('Lançamento salvo.');
+  });
+  function crit0(x) { return critEf(x); }
+}
+ACT.novaDesp = () => formLanc('despesa');
+ACT.novaRec = () => formLanc('receita');
+ACT.editLanc = id => formLanc(S.data.lancamentos.find(x => x.id === id).tipo, id);
+ACT.delLanc = id => {
+  const l = S.data.lancamentos.find(x => x.id === id);
+  if (bloqueado(l.competencia, ...(l.pagamentos || []).map(p => p.data))) return;
+  confirmar(`Excluir "${esc(l.descricao)}" (${brl(l.valor)})?`, () => remove('lancamentos', id));
+};
+ACT.baixa = id => {
+  const l = S.data.lancamentos.find(x => x.id === id), s = saldoLanc(l);
+  form(`${l.tipo === 'receita' ? 'Receber' : 'Pagar'}: ${esc(l.descricao)}`, [
+    {k:'data', l:'Data', t:'date', req:true, def:hoje()}, {k:'valor', l:'Valor baixado (saldo ' + brl(s) + ')', t:'money', def:s},
+    {k:'juros', l:'Juros', t:'money'}, {k:'multa', l:'Multa', t:'money'}, {k:'desconto', l:'Desconto', t:'money'},
+    {k:'contaId', l:'Conta', t:'select', req:true, opts:opts(S.data.contas), def:l.contaId},
+    {k:'forma', l:'Forma', t:'select', opts:['', ...FORMAS], def:l.forma}
+  ], {}, p => {
+    if (p.valor < 0 || p.juros < 0 || p.multa < 0 || p.desconto < 0 || p.valor + p.desconto <= 0) { toast('Valores inválidos.', true); return false; }
+    if (p.valor + p.desconto > s + .004) { toast('Valor mais desconto passam do saldo.', true); return false; }
+    if (bloqueado(p.data)) return false;
+    const o = {...l, pagamentos:[...(l.pagamentos || []), {id:uid(), ...p}]}; o.meses = mesesDe(o); save('lancamentos', o); toast('Baixa registrada.');
+  });
+};
+ACT.verLanc = id => {
+  const l = S.data.lancamentos.find(x => x.id === id);
+  modal(`<h3>${esc(l.descricao)}</h3><p>${brl(l.valor)} • vence ${br(l.vencimento)} • ${tag(statusLanc(l))}</p><p class="mut">Último registro: ${esc(l.updatedBy)} em ${new Date(l.updatedAt).toLocaleString('pt-BR')}</p><p>${esc(l.obs)}</p>
+  <h3 style="margin-top:12px">Histórico de baixas</h3>${table(['Data','>Valor','>Juros+multa','>Desc.','Conta',''], (l.pagamentos || []).map(p => [br(p.data), brl(p.valor), brl((p.juros || 0) + (p.multa || 0)), brl(p.desconto), esc(nomeDe('contas', p.contaId)), can('financeiro','e') ? btn('estorno', 'Estornar', 'o s', id, p.id) : '']))}
+  <div class="acts">${l.anexoId ? btn('anexo', 'Ver anexo', 'o', l.anexoId) : ''}<button class="btn" data-close>Fechar</button></div>`);
+};
+ACT.estorno = (id, pid, el) => {
+  const l = S.data.lancamentos.find(x => x.id === id), p = l.pagamentos.find(x => x.id === pid);
+  if (bloqueado(p.data)) return;
+  confirmar('Estornar esta baixa?', () => { const o = {...l, pagamentos:l.pagamentos.filter(x => x.id !== pid)}; o.meses = mesesDe(o); save('lancamentos', o); el.closest('.modal').remove(); });
+};
+ACT.anexo = async id => {
+  try {
+    const a = await getAnexo(id); if (!a) return toast('Anexo não encontrado.', true);
+    const blob = await (await fetch(a.data)).blob(), url = URL.createObjectURL(blob);
+    modal(`<h3>${esc(a.nome)}</h3>${a.tipo.startsWith('image/') ? `<img src="${url}" style="max-width:100%">` : ''}<div class="acts"><a class="btn o" href="${url}" download="${esc(a.nome)}">Baixar</a><button class="btn" data-close>Fechar</button></div>`);
+  } catch { toast('Anexo indisponível sem internet.', true); }
+};
+
+function listaLanc(filtro, modo) {
+  const ed = can('financeiro', 'e');
+  let a = S.data.lancamentos.filter(filtro);
+  if (F.q) a = a.filter(l => (l.descricao + ' ' + nomeDe('contatos', l.pessoaId) + ' ' + (catDe(l)?.nome || '')).toLowerCase().includes(F.q.toLowerCase()));
+  if (F.status) a = a.filter(l => statusLanc(l) === F.status);
+  a.sort(modo === 'aberto' ? by('vencimento') : by('competencia', true));
+  const rows = a.slice(0, 500).map(l => [br(modo === 'aberto' ? l.vencimento : l.competencia), `<a href="#" data-act="verLanc" data-id="${l.id}">${esc(l.descricao)}</a>${l.totalParcelas > 1 ? ` <span class="mut">${l.parcela}/${l.totalParcelas}</span>` : ''}`, esc(catDe(l)?.nome), esc(nomeDe('contatos', l.pessoaId)), esc(nomeDe('lotes', l.loteId)), brl(l.valor), brl(Math.max(0, saldoLanc(l))), tag(statusLanc(l)),
+    ed ? `${saldoLanc(l) > .004 ? btn('baixa', l.tipo === 'receita' ? 'Receber' : 'Pagar', 'g s', l.id) : ''} ${btn('editLanc', '✎', 'o s', l.id)} ${btn('delLanc', '✕', 'o s', l.id)}` : '']);
+  return table([modo === 'aberto' ? 'Vencimento' : 'Competência','Descrição','Categoria','Pessoa','Lote','>Valor','>Em aberto','Status',''], rows, rows.length ? ['','Total','','','',brl(sum(a, l => l.valor)), brl(sum(a, l => Math.max(0, saldoLanc(l)))),'',''] : null);
+}
+const filtros = (comMes, status) => `<div class="bar">${comMes ? `<div><label>Competência</label><input type="month" value="${F.mes}" data-change="mes"></div>` : ''}<div><label>Buscar</label><input value="${esc(F.q)}" data-change="q" placeholder="descrição, pessoa..."></div><div><label>Status</label><select data-change="status">${['', ...status].map(s => `<option ${F.status === s ? 'selected' : ''} value="${s}">${s || 'Todos'}</option>`).join('')}</select></div></div>`;
+
+V.financeiro = () => {
+  const ed = can('financeiro', 'e');
+  const t = tabs('fin', [['rec','Receitas'],['desp','Despesas'],['pagar','A pagar'],['receber','A receber'],['fluxo','Fluxo de caixa'],['bancos','Bancos'],['extrato','Extrato']]);
+  const k = F.tab.fin;
+  let h = t + (ed ? `<div class="bar">${btn('novaRec', '+ Receita', 'g')}${btn('novaDesp', '+ Despesa', 'r')}${btn('novaTransf', 'Transferência', 'o')}${btn('importar', 'Importar planilha', 'o')}</div>` : '');
+  if (k === 'rec' || k === 'desp') { const tp = k === 'rec' ? 'receita' : 'despesa'; h += filtros(true, [k === 'rec' ? 'recebido' : 'pago','pendente','parcial','vencido']) + `<div class="card">${listaLanc(l => l.tipo === tp && mes(l.competencia) === F.mes)}</div>`; }
+  if (k === 'pagar' || k === 'receber') {
+    const tp = k === 'pagar' ? 'despesa' : 'receita', ab = S.data.lancamentos.filter(l => l.tipo === tp && saldoLanc(l) > .004), v = ab.filter(l => statusLanc(l) === 'vencido');
+    h += `<div class="kpis">${kpi('Total em aberto', brl(sum(ab, l => saldoLanc(l))), 'a')}${kpi(k === 'pagar' ? 'Vencido' : 'Inadimplência', brl(sum(v, l => saldoLanc(l))), 'r')}${kpi('Vence em 7 dias', brl(sum(ab.filter(l => l.vencimento >= hoje() && l.vencimento <= addDias(hoje(), 7)), l => saldoLanc(l))))}</div>`
+      + filtros(false, ['pendente','parcial','vencido']) + `<div class="card">${listaLanc(l => l.tipo === tp && saldoLanc(l) > .004, 'aberto')}</div>`;
+  }
+  if (k === 'fluxo') {
+    const ano = F.mes.slice(0, 4), ms = MESES.map((_, i) => ano + '-' + String(i + 1).padStart(2, '0')), p = ms.map(m => caixaPeriodo(m + '-01', fimMes(m)));
+    h += `<div class="bar"><div><label>Ano (escolha um mês)</label><input type="month" value="${F.mes}" data-change="mes"></div></div><div class="card">${chart(MESES, [{name:'Saldo final', color:'#19376d', data:p.map((x, i) => ms[i] <= mes(hoje()) ? x.final : 0)}])}${table(['Mês','>Saldo inicial','>Receitas','>Despesas','>Compra de animais','>Aportes','>Retiradas','>Saldo final'], p.map((x, i) => [MESES[i], brl(x.inicial), brl(x.receitas), brl(x.despesas), brl(x.aquisicao), brl(x.aportes), brl(x.retiradas), cor(x.final)]))}</div>`;
+  }
+  if (k === 'bancos') {
+    const aberto = l => Math.max(0, saldoLanc(l)) * (l.tipo === 'receita' ? 1 : -1);
+    h += `<div class="bar">${ed ? btn('novo', '+ Conta ou caixa', '', 'contas') : ''}</div><div class="card">${table(['Conta','Tipo','>Saldo inicial','>Saldo atual','>Projetado (30 dias)',''], S.data.contas.map(c => {
+      const s = saldoCaixa(hoje(), c.id), p = s + sum(S.data.lancamentos.filter(l => l.contaId === c.id && (l.vencimento || '') <= addDias(hoje(), 30)), aberto);
+      return [esc(c.nome), esc(c.tipo), brl(c.saldoInicial), cor(s), cor(p), ed ? btn('edit', '✎', 'o s', c.id, 'contas') : ''];
+    }), S.data.contas.length ? ['Total','',brl(saldoInicial()), brl(saldoCaixa()), brl(saldoCaixa() + sum(S.data.lancamentos.filter(l => (l.vencimento || '') <= addDias(hoje(), 30)), aberto)), ''] : null)}<p class="mut">Transferências entre contas próprias não entram como receita nem despesa.</p></div>
+    <div class="card"><h3>Transferências</h3>${table(['Data','De','Para','>Valor',''], [...S.data.transferencias].sort(by('data', true)).map(t => [br(t.data), esc(nomeDe('contas', t.de)), esc(nomeDe('contas', t.para)), brl(t.valor), ed ? btn('delTransf', '✕', 'o s', t.id) : '']))}</div>`;
+  }
+  if (k === 'extrato') {
+    const conta = F.conta || '', m = F.mes;
+    let saldo = saldoCaixa(addDias(m + '-01', -1), conta || undefined);
+    const mv = movimentos().filter(x => mes(x.data) === m && (!conta || x.contaId === conta));
+    h += `<div class="bar"><div><label>Mês</label><input type="month" value="${m}" data-change="mes"></div><div><label>Conta</label><select data-change="conta"><option value="">Todas</option>${S.data.contas.map(c => `<option value="${c.id}" ${conta === c.id ? 'selected' : ''}>${esc(c.nome)}</option>`).join('')}</select></div></div>
+    <div class="card"><p>Saldo anterior: <b>${brl(saldo)}</b></p>${table(['Conciliado','Data','Histórico','Conta','>Valor','>Saldo'], mv.map(x => { saldo += x.valor; const ck = x.lado === 'para' ? x.pg.concPara : x.pg.conciliado; return [ed ? btn('conciliar', ck ? '✔' : '○', ck ? 'g s' : 'o s', x.ref, x.tipo + '|' + (x.pg.id || '') + '|' + (x.lado || '')) : (ck ? '✔' : ''), br(x.data), esc(x.desc), esc(nomeDe('contas', x.contaId)), cor(x.valor), brl(saldo)]; }))}<p class="mut">Marque o que já conferiu com o extrato do banco (conciliação). Saldos de abertura datados dentro do mês somam no saldo seguinte.</p></div>`;
+  }
+  return h;
+};
+ACT.conciliar = (ref, x) => {
+  const [tipo, pid, lado] = x.split('|');
+  if (tipo === 'transf') { const t = S.data.transferencias.find(a => a.id === ref); if (bloqueado(t.data)) return; const k = lado === 'para' ? 'concPara' : 'conciliado'; save('transferencias', {...t, [k]:!t[k]}); }
+  else if (tipo === 'socio') { const m = S.data.movSocios.find(a => a.id === ref); if (bloqueado(m.data)) return; if (!can('socios','e')) return toast('Sem permissão em Sócios.', true); save('movSocios', {...m, conciliado:!m.conciliado}); }
+  else { const l = S.data.lancamentos.find(a => a.id === ref); if (bloqueado(l.pagamentos.find(p => p.id === pid).data)) return; save('lancamentos', {...l, pagamentos:l.pagamentos.map(p => p.id === pid ? {...p, conciliado:!p.conciliado} : p)}); }
+};
+ACT.novaTransf = () => form('Transferência entre contas', [
+  {k:'data', l:'Data', t:'date', req:true, def:hoje()}, {k:'valor', l:'Valor', t:'money', req:true},
+  {k:'de', l:'De', t:'select', req:true, opts:opts(S.data.contas)}, {k:'para', l:'Para', t:'select', req:true, opts:opts(S.data.contas)},
+  {k:'obs', l:'Observação', full:true}
+], {}, d => {
+  if (d.de === d.para || d.valor <= 0) { toast('Escolha contas diferentes e um valor positivo.', true); return false; }
+  if (bloqueado(d.data)) return false;
+  save('transferencias', {...d, meses:[mes(d.data)]}); toast('Transferência registrada.');
+});
+ACT.delTransf = id => { const t = S.data.transferencias.find(a => a.id === id); if (!bloqueado(t.data)) confirmar('Excluir a transferência?', () => remove('transferencias', id)); };
+
+/* ---------- importação de planilha ---------- */
+const COLS_IMP = ['Tipo','Descrição','Categoria','Valor','Competência','Vencimento','Pagamento','Conta','Lote','Pessoa'];
+function dataPlanilha(v) {
+  if (v instanceof Date) return iso(new Date(v.getTime() + 12 * 36e5));
+  if (typeof v === 'number' && v > 20000) return new Date(Math.round((v - 25569) * 864e5)).toISOString().slice(0, 10);
+  const s = String(v || '').trim(); let m;
+  if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/))) return `${m[3].length === 2 ? '20' + m[3] : m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '';
+}
+ACT.modeloImp = () => { if (!window.XLSX) return toast('Excel ainda não carregou.', true); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([COLS_IMP, ['Despesa','Sal mineral','Nutrição',1500,'10/12/2026','20/12/2026','','Banco','Lote 001','Agropecuária X']]), 'Lançamentos'); XLSX.writeFile(wb, 'modelo-importacao.xlsx'); };
+ACT.importar = () => {
+  if (!window.XLSX) return toast('Excel ainda não carregou. Conecte à internet.', true);
+  const m = modal(`<h3>Importar lançamentos</h3><p class="mut">Colunas: ${COLS_IMP.join(', ')}. Com data em "Pagamento", entra como quitado (precisa da conta).</p><p style="margin:10px 0">${btn('modeloImp', 'Baixar modelo', 'o')}</p><input type="file" accept=".xlsx,.xls,.csv"><div id="prev"></div><div class="acts"><button class="btn o" data-close>Cancelar</button><button class="btn g" data-ok disabled>Importar</button></div>`);
+  const ok = m.querySelector('[data-ok]'); let itens = [];
+  m.querySelector('input[type=file]').onchange = async e => {
+    const wb = XLSX.read(await e.target.files[0].arrayBuffer()), rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {defval:''});
+    const acha = (col, nome, f = () => true) => S.data[col].find(x => f(x) && String(x.nome || x.codigo).trim().toLowerCase() === String(nome).trim().toLowerCase());
+    const erros = []; itens = [];
+    const chaves = new Set(S.data.lancamentos.map(l => [l.tipo, l.descricao, l.valor, l.competencia].join('|')));
+    rows.forEach((r, i) => {
+      const tipo = /^rec/i.test(r.Tipo) ? 'receita' : 'despesa', valor = typeof r.Valor === 'number' ? r.Valor : num(r.Valor);
+      const comp = dataPlanilha(r['Competência']), venc = dataPlanilha(r.Vencimento) || comp, pg = dataPlanilha(r.Pagamento);
+      const cat = acha('categorias', r.Categoria, c => c.tipo === tipo), conta = acha('contas', r.Conta), lote = acha('lotes', r.Lote), pessoa = acha('contatos', r.Pessoa);
+      const p = [!r['Descrição'] && 'sem descrição', valor <= 0 && 'valor', !comp && 'competência', !cat && `categoria "${r.Categoria}" não cadastrada`, pg && !conta && 'conta não encontrada', r.Lote && !lote && `lote "${r.Lote}" não encontrado`, mesesFechados().includes(mes(comp)) && 'mês fechado', pg && mesesFechados().includes(mes(pg)) && 'mês do pagamento fechado'].filter(Boolean);
+      if (chaves.has([tipo, String(r['Descrição']), valor, comp].join('|'))) p.push('já lançado');
+      if (p.length) return erros.push(`Linha ${i + 2}: ${p.join(', ')}`);
+      const o = {id:uid(), tipo, descricao:String(r['Descrição']), categoriaId:cat.id, valor:r2(valor), dataOperacao:comp, competencia:comp, vencimento:venc, contaId:conta?.id || '', loteId:lote?.id || '', pessoaId:pessoa?.id || '', parcela:1, totalParcelas:1, pagamentos:pg ? [{id:uid(), data:pg, valor:r2(valor), contaId:conta.id}] : []};
+      o.meses = mesesDe(o); itens.push(o);
+    });
+    m.querySelector('#prev').innerHTML = `<p style="margin-top:10px"><b>${itens.length}</b> linhas prontas, <b>${erros.length}</b> com problema.</p>${erros.slice(0, 15).map(x => `<div class="alert">${esc(x)}</div>`).join('')}`;
+    ok.disabled = !itens.length;
+  };
+  ok.onclick = () => { itens.forEach(o => save('lancamentos', o)); toast(itens.length + ' lançamentos importados.'); m.remove(); };
+};
+/* ===================== SÓCIOS ===================== */
+const soSocio = () => S.user.papel === 'socio';
+const fSocio = [
+  {k:'nome', l:'Nome completo', req:true, full:true}, {k:'doc', l:'CPF ou CNPJ'}, {k:'contato', l:'Contato (telefone / e-mail)'},
+  {k:'participacao', l:'Participação societária (%)', t:'number'}, {k:'entrada', l:'Data de entrada', t:'date'},
+  {k:'situacao', l:'Situação', t:'select', opts:['Ativo','Afastado','Retirado']}
+];
+function formMovSocio(tipos, id, socioId) {
+  const m = id ? S.data.movSocios.find(x => x.id === id) : null;
+  if (m && m.status !== 'previsto' && bloqueado(m.data)) return;
+  form(m ? 'Editar movimentação' : 'Movimentação de sócio', [
+    {k:'socioId', l:'Sócio', t:'select', req:true, opts:opts(S.data.socios)},
+    {k:'tipo', l:'Tipo', t:'select', opts:TIPOS_SOCIO.filter(t => tipos.includes(t[0]))},
+    {k:'data', l:'Data', t:'date', req:true, def:hoje()}, {k:'valor', l:'Valor', t:'money', req:true},
+    {k:'status', l:'Situação', t:'select', opts:[['realizado','Realizado'],['previsto','Previsto (ainda não entrou no caixa)']]},
+    {k:'contaId', l:'Conta (destino ou origem)', t:'select', opts:opts(S.data.contas)},
+    {k:'forma', l:'Forma de pagamento', t:'select', opts:['', ...FORMAS]},
+    {k:'finalidade', l:'Finalidade', full:true},
+    {k:'arquivo', l:'Comprovante' + (m?.anexoId ? ' (já tem; envie para trocar)' : ''), t:'file', full:true}
+  ], m || {socioId, tipo:tipos[0]}, async d => {
+    const {arquivo, ...o} = d;
+    if (o.valor <= 0) { toast('Valor inválido.', true); return false; }
+    if (o.status === 'realizado' && !o.contaId) { toast('Escolha a conta.', true); return false; }
+    if (o.status === 'realizado' && bloqueado(o.data)) return false;
+    let anexoId = m?.anexoId || ''; if (arquivo) anexoId = save('anexos', await lerAnexo(arquivo), true).id;
+    save('movSocios', {...m, ...o, anexoId, meses:o.status === 'realizado' ? [mes(o.data)] : []}); toast('Salvo.');
+  });
+}
+ACT.aporte = id => formMovSocio(['aporte'], null, id);
+ACT.retirada = id => formMovSocio(['retirada','adiantamento','reembolso','outro_saida','outro_entrada'], null, id);
+ACT.lucro = id => formMovSocio(['lucro'], null, id);
+ACT.editMov = id => formMovSocio(TIPOS_SOCIO.map(t => t[0]), id);
+ACT.delMov = id => { const m = S.data.movSocios.find(x => x.id === id); if (m.status !== 'previsto' && bloqueado(m.data)) return; confirmar('Excluir a movimentação?', () => remove('movSocios', id)); };
+function tabelaMov(mv) {
+  const ed = can('socios', 'e');
+  return table(['Data','Sócio','Tipo','Finalidade','Situação','>Valor',''], [...mv].sort(by('data', true)).map(m => [br(m.data), esc(nomeDe('socios', m.socioId)), TIPOS_SOCIO.find(t => t[0] === m.tipo)?.[1], esc(m.finalidade), tag(m.status === 'previsto' ? (m.data < hoje() ? 'pendente' : 'previsto') : 'ok').replace('>ok<', '>realizado<'), cor(SINAL_SOCIO[m.tipo] * m.valor), `${m.anexoId ? btn('anexo', '📎', 'o s', m.anexoId) : ''} ${ed ? btn('editMov', '✎', 'o s', m.id) + ' ' + btn('delMov', '✕', 'o s', m.id) : ''}`]));
+}
+ACT.extratoSocio = id => { F.socio = id; F.tab.soc = 'extrato'; render(); };
+function relSocio(s) {
+  const e = extratoSocio(s.id); let saldo = 0;
+  return {titulo:'Extrato do sócio', sub:s.nome, sec:[
+    {nome:'Resumo', cols:['Item','Valor'], rows:[['Participação societária', fmt(s.participacao) + '%'],['Capital aportado', e.aportes],['Retiradas de capital', e.retiradas],['Distribuição de lucros', e.lucros],['Adiantamentos', e.adiantamentos],['Reembolsos', e.reembolsos],['Saldo de capital', e.saldo]]},
+    {nome:'Histórico', cols:['Data','Tipo','Finalidade','Situação','Valor','Saldo de capital'], rows:e.mv.map(m => { if (m.status !== 'previsto') saldo += m.tipo === 'aporte' ? m.valor : m.tipo === 'retirada' ? -m.valor : 0; return [br(m.data), TIPOS_SOCIO.find(t => t[0] === m.tipo)?.[1], m.finalidade || '', m.status, SINAL_SOCIO[m.tipo] * m.valor, saldo]; })}
+  ]};
+}
+V.socios = () => {
+  const ed = can('socios', 'e');
+  const lista = soSocio() ? S.data.socios.filter(s => s.id === S.user.socioId) : [...S.data.socios].sort(by('nome'));
+  let h = tabs('soc', soSocio() ? [['extrato','Meu extrato']] : [['capital','Capital investido'],['cadastro','Cadastro'],['mov','Aportes e retiradas'],['extrato','Extrato individual']]);
+  const k = F.tab.soc;
+  if (ed && !soSocio()) h += `<div class="bar">${btn('aporte', '+ Aporte', 'g')}${btn('retirada', '+ Retirada / outros', 'r')}${btn('lucro', 'Distribuir lucro', 'o')}${btn('novo', '+ Sócio', '', 'socios')}</div>`;
+  if (k === 'capital') {
+    const d = lista.map(s => ({s, e:extratoSocio(s.id)})), ap = sum(d, x => x.e.aportes), liq = sum(d, x => x.e.saldo);
+    const ms = Array.from({length:12}, (_, i) => mes(addMes(mes(hoje()) + '-01', i - 11)));
+    const cores = ['#19376d','#1b8a4b','#b7791f','#7a4fb5','#2b8fb3','#c0392b'];
+    h += `<div class="kpis">${kpi('Capital total aportado', brl(ap), 'g')}${kpi('Retiradas de capital', brl(sum(d, x => x.e.retiradas)), 'r')}${kpi('Capital líquido investido', brl(liq))}${kpi('Lucros distribuídos', brl(sum(d, x => x.e.lucros)))}${kpi('Aportes previstos', brl(sum(d, x => x.e.previstos)), 'a')}${kpi('Previstos atrasados', brl(sum(d, x => x.e.pendentes)), 'a')}</div>
+    <div class="card">${table(['Sócio','>Participação','>Aportado','>% do capital','>Retiradas','>Lucros','>Saldo de capital'], d.map(x => [`<a href="#" data-act="extratoSocio" data-id="${x.s.id}">${esc(x.s.nome)}</a>`, fmt(x.s.participacao) + '%', brl(x.e.aportes), pct(ap ? x.e.aportes / ap : 0), brl(x.e.retiradas), brl(x.e.lucros), brl(x.e.saldo)]))}<p class="mut">A participação societária é a do contrato; aportar mais não a altera.</p></div>
+    <div class="card"><h3>Participação no capital líquido</h3>${d.map(x => `<div style="margin-bottom:8px"><div class="mut">${esc(x.s.nome)} • ${pct(liq ? x.e.saldo / liq : 0)}</div><div style="height:10px;background:#e8edf3;border-radius:6px"><div style="height:10px;border-radius:6px;background:var(--green);width:${Math.max(0, Math.min(100, liq ? x.e.saldo / liq * 100 : 0))}%"></div></div></div>`).join('')}</div>
+    <div class="card"><h3>Evolução dos aportes (acumulado)</h3>${chart(ms.map(m => nomeMes(m + '-01')), d.slice(0, 6).map((x, i) => ({name:esc(x.s.nome), color:cores[i], data:ms.map(m => extratoSocio(x.s.id, fimMes(m)).aportes)})))}</div>`;
+  }
+  if (k === 'cadastro') h += `<div class="card">${table(['Nome','CPF/CNPJ','Contato','>Participação','Entrada','Situação',''], lista.map(s => [esc(s.nome), esc(s.doc), esc(s.contato), fmt(s.participacao) + '%', br(s.entrada), esc(s.situacao), ed ? btn('edit', '✎', 'o s', s.id, 'socios') : '']))}${sum(lista, s => s.participacao || 0) > 100.001 ? '<div class="alert r">As participações somam mais de 100%.</div>' : ''}</div>`;
+  if (k === 'mov') h += `<div class="card">${tabelaMov(S.data.movSocios)}</div>`;
+  if (k === 'extrato') {
+    const s = lista.find(x => x.id === F.socio) || lista[0];
+    if (!s) return h + '<div class="card">Nenhum sócio disponível.</div>';
+    const e = extratoSocio(s.id);
+    h += `<div class="bar">${soSocio() ? '' : `<div><label>Sócio</label><select data-change="socio">${lista.map(x => `<option value="${x.id}" ${x.id === s.id ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></div>`}${btn('pdfSocio', 'PDF', 'o', s.id)}${btn('xlsSocio', 'Excel', 'o', s.id)}</div>
+    <div class="kpis">${kpi('Participação', fmt(s.participacao) + '%')}${kpi('Capital aportado', brl(e.aportes), 'g')}${kpi('Retiradas de capital', brl(e.retiradas), 'r')}${kpi('Distribuição de lucros', brl(e.lucros))}${kpi('Saldo de capital', brl(e.saldo))}</div><div class="card">${tabelaMov(e.mv)}</div>`;
+  }
+  return h;
+};
+ACT.pdfSocio = id => exportPDF(relSocio(S.data.socios.find(s => s.id === id)));
+ACT.xlsSocio = id => exportXLSX(relSocio(S.data.socios.find(s => s.id === id)));
+
+/* ===================== LOTES ===================== */
+const SISTEMAS = ['Recria','Engorda','Recria e engorda','Terminação'];
+function formLote(id) {
+  const l = id ? S.data.lotes.find(x => x.id === id) : null, fin = veFinanceiro();
+  if (l && bloqueado(l.dataEntrada)) return;
+  form(l ? 'Editar lote' : 'Cadastrar lote', [
+    {k:'codigo', l:'Identificação (nome ou código)', req:true}, {k:'sistema', l:'Sistema produtivo', t:'select', opts:SISTEMAS},
+    {k:'categoria', l:'Categoria animal', hint:'Ex.: machos inteiros'}, {k:'sexo', l:'Sexo', t:'select', opts:['Macho','Fêmea','Misto']},
+    {k:'raca', l:'Raça'}, {k:'qtdInicial', l:'Quantidade inicial (cab.)', t:'number', req:true},
+    {k:'dataEntrada', l:'Data de entrada', t:'date', req:true, def:hoje()}, {k:'pesoEntrada', l:'Peso médio de entrada (kg)', t:'number', req:true},
+    ...(fin ? [{k:'valorKg', l:'Aquisição por kg (R$)', t:'money'}, {k:'valorCab', l:'Aquisição por animal (R$)', t:'money', hint:'Deixe 0 para calcular pelo kg'},
+      {k:'valorTotal', l:'Valor total de aquisição (R$)', t:'money', hint:'Deixe 0 para calcular'},
+      ...(l || !can('financeiro','e') ? [] : [{k:'gerar', l:'Lançar a compra no financeiro', t:'check', def:true}, {k:'vencimento', l:'Vencimento da compra', t:'date', def:hoje(), show:v => v.gerar}, {k:'contaPg', l:'Se já pagou, conta usada', t:'select', opts:opts(S.data.contas, 'nome', 'Ainda não paguei'), show:v => v.gerar}])] : []),
+    {k:'pesoSaida', l:'Peso médio de saída previsto (kg)', t:'number'}, {k:'rendimento', l:'Rendimento de carcaça previsto (%)', t:'number', def:54},
+    {k:'rendimentoEntrada', l:'Rendimento considerado na entrada (%)', t:'number', def:50}, {k:'previsaoVenda', l:'Previsão de venda', t:'date'},
+    ...(fin ? [{k:'precoArroba', l:'Preço de venda esperado (R$/@)', t:'money'}, {k:'custoDiario', l:'Custo nutricional previsto (R$/cab/dia)', t:'money'}] : []),
+    {k:'propriedadeId', l:'Propriedade', t:'select', opts:opts(S.data.propriedades)}, {k:'pasto', l:'Pasto ou piquete'},
+    {k:'responsavel', l:'Responsável'}, {k:'status', l:'Status', t:'select', opts:['Em andamento','Planejado','Finalizado']}
+  ], l || {}, d => {
+    const {gerar, vencimento, contaPg, ...o} = d;
+    if (o.qtdInicial <= 0) { toast('Quantidade inválida.', true); return false; }
+    if (bloqueado(o.dataEntrada)) return false;
+    if (fin) {
+      if (!o.valorTotal) o.valorTotal = r2(o.valorCab ? o.valorCab * o.qtdInicial : o.valorKg * o.pesoEntrada * o.qtdInicial);
+      if (!o.valorCab) o.valorCab = r2(o.valorTotal / o.qtdInicial);
+      if (!o.valorKg && o.pesoEntrada) o.valorKg = r2(o.valorCab / o.pesoEntrada);
+    }
+    const novo = save('lotes', {...l, ...o});
+    if (gerar && novo.valorTotal > 0) {
+      const cat = S.data.categorias.find(c => c.grupo === 'aquisicao' && c.tipo === 'despesa');
+      const lc = {id:uid(), tipo:'despesa', descricao:'Compra de animais - ' + novo.codigo, categoriaId:cat?.id || '', valor:novo.valorTotal, dataOperacao:novo.dataEntrada, competencia:novo.dataEntrada, vencimento:vencimento || novo.dataEntrada, loteId:novo.id, contaId:contaPg, parcela:1, totalParcelas:1, pagamentos:contaPg ? [{id:uid(), data:vencimento || novo.dataEntrada, valor:novo.valorTotal, contaId:contaPg}] : []};
+      lc.meses = mesesDe(lc); save('lancamentos', lc);
+    }
+    toast('Lote salvo.');
+  });
+}
+ACT.novoLote = () => formLote();
+ACT.editLote = id => formLote(id);
+ACT.delLote = id => {
+  if (S.data.lancamentos.some(l => l.loteId === id) || S.data.movAnimais.some(m => m.loteId === id || m.destinoLoteId === id) || S.data.pesagens.some(p => p.loteId === id)) return toast('Este lote tem lançamentos, movimentações ou pesagens. Exclua-os antes.', true);
+  confirmar('Excluir o lote?', () => { remove('lotes', id); F.lote = null; });
+};
+const TIPOS_MOV = [['entrada','Entrada de animais'],['venda','Venda (total ou parcial)'],['saida','Saída (sem venda)'],['morte','Mortalidade'],['transf_lote','Transferência entre lotes'],['transf_prop','Transferência entre propriedades'],['fase','Mudança de fase produtiva'],['categoria','Reclassificação de categoria'],['ajuste','Ajuste de inventário (+ ou -)']];
+ACT.movAnimal = loteId => {
+  const lotes = S.data.lotes, fin = veFinanceiro(), finE = can('financeiro','e');
+  const is = (...t) => v => t.includes(v.tipo);
+  form('Movimentação de animais', [
+    {k:'loteId', l:'Lote', t:'select', req:true, opts:opts(lotes, 'codigo')},
+    {k:'tipo', l:'Tipo', t:'select', opts:TIPOS_MOV.filter(t => finE || t[0] !== 'venda')},
+    {k:'data', l:'Data', t:'date', req:true, def:hoje()},
+    {k:'qtd', l:'Quantidade (cab.)', t:'number', show:is('entrada','venda','saida','morte','transf_lote','ajuste')},
+    {k:'pesoMedio', l:'Peso médio (kg)', t:'number', show:is('entrada','venda','saida','transf_lote')},
+    {k:'destinoLoteId', l:'Lote de destino', t:'select', opts:opts(lotes, 'codigo'), show:is('transf_lote')},
+    {k:'propriedadeId', l:'Nova propriedade', t:'select', opts:opts(S.data.propriedades), show:is('transf_prop')},
+    {k:'novoValor', l:'Nova fase / categoria', show:is('fase','categoria'), hint:'Fase: Recria, Engorda, Terminação...'},
+    ...(fin && finE ? [
+      {k:'rendimento', l:'Rendimento de carcaça (%)', t:'number', show:is('venda')},
+      {k:'precoArroba', l:'Preço da @ (R$)', t:'money', show:is('venda')},
+      {k:'valor', l:'Valor líquido (R$)', t:'money', show:is('venda','entrada'), hint:'Na venda, deixe 0 para calcular pela @'},
+      {k:'categoriaId', l:'Categoria da receita', t:'select', show:is('venda'), opts:opts(S.data.categorias.filter(c => c.tipo === 'receita'))},
+      {k:'pessoaId', l:'Comprador', t:'select', show:is('venda'), opts:opts(S.data.contatos.filter(c => c.tipo === 'cliente'))},
+      {k:'vencimento', l:'Vencimento (recebimento/pagamento)', t:'date', def:hoje(), show:is('venda','entrada')},
+      {k:'contaPg', l:'Se já recebeu/pagou, conta', t:'select', show:is('venda','entrada'), opts:opts(S.data.contas, 'nome', 'Ainda não')}] : []),
+    {k:'obs', l:'Observação', full:true}
+  ], {loteId, tipo:'venda', rendimento:lotes.find(l => l.id === loteId)?.rendimento}, d => {
+    const {categoriaId, pessoaId, vencimento, contaPg, ...m} = d;
+    const lote = lotes.find(l => l.id === m.loteId), ev = eventosLote(lote);
+    if (bloqueado(m.data)) return false;
+    if (m.data < lote.dataEntrada) { toast('Data anterior à entrada do lote.', true); return false; }
+    if (['entrada','venda','saida','morte','transf_lote'].includes(m.tipo) && m.qtd <= 0) { toast('Informe a quantidade.', true); return false; }
+    const saem = ['venda','saida','morte','transf_lote'].includes(m.tipo) ? m.qtd : m.tipo === 'ajuste' && m.qtd < 0 ? -m.qtd : 0;
+    if (saem) {
+      let q = cabecas(ev, m.data), menor = q;
+      ev.filter(e => e.data > m.data).forEach(e => { q += e.q; menor = Math.min(menor, q); });
+      if (saem > menor) { toast('O lote só tem ' + menor + ' cabeças disponíveis nessa data.', true); return false; }
+    }
+    if (m.tipo === 'transf_lote' && (!m.destinoLoteId || m.destinoLoteId === m.loteId)) { toast('Escolha outro lote de destino.', true); return false; }
+    if (m.tipo === 'venda') {
+      if (!m.pesoMedio) { toast('Informe o peso médio da venda.', true); return false; }
+      m.rendimento = m.rendimento || lote.rendimento || 52;
+      if (!m.valor) m.valor = r2(m.qtd * m.pesoMedio * m.rendimento / 100 / 15 * (m.precoArroba || 0));
+      if (!m.valor) { toast('Informe o valor ou o preço da @.', true); return false; }
+    }
+    const mv = save('movAnimais', {...m, id:uid()});
+    if (finE && m.valor > 0 && ['venda','entrada'].includes(m.tipo)) {
+      const venda = m.tipo === 'venda', cat = categoriaId || S.data.categorias.find(c => venda ? c.tipo === 'receita' : c.grupo === 'aquisicao')?.id || '';
+      const lc = {id:uid(), tipo:venda ? 'receita' : 'despesa', movId:mv.id, descricao:`${venda ? 'Venda' : 'Compra'} de ${m.qtd} animais - ${lote.codigo}`, categoriaId:cat, pessoaId:pessoaId || '', valor:m.valor, dataOperacao:m.data, competencia:m.data, vencimento:vencimento || m.data, loteId:lote.id, contaId:contaPg || '', parcela:1, totalParcelas:1, pagamentos:contaPg ? [{id:uid(), data:vencimento || m.data, valor:m.valor, contaId:contaPg}] : []};
+      lc.meses = mesesDe(lc); save('lancamentos', lc);
+    }
+    const upd = {};
+    if (m.tipo === 'transf_prop') upd.propriedadeId = m.propriedadeId;
+    if (m.tipo === 'fase') upd.sistema = m.novoValor;
+    if (m.tipo === 'categoria') upd.categoria = m.novoValor;
+    if (saem && cabecas(ev, '9999-12-31') - saem <= 0) upd.status = 'Finalizado';
+    if (Object.keys(upd).length) save('lotes', {...lote, ...upd});
+    toast('Movimentação registrada.');
+  });
+};
+ACT.delMovA = id => {
+  const m = S.data.movAnimais.find(x => x.id === id), lc = S.data.lancamentos.find(l => l.movId === id);
+  if (bloqueado(m.data)) return;
+  if (lc?.pagamentos?.length) return toast('Estorne primeiro o recebimento/pagamento ligado a esta movimentação.', true);
+  if (lc && !can('financeiro','e')) return toast('Há lançamento financeiro ligado; peça ao financeiro.', true);
+  confirmar('Excluir a movimentação' + (lc ? ' e o lançamento ligado a ela' : '') + '?', () => { if (lc) remove('lancamentos', lc.id); remove('movAnimais', id); });
+};
+function formPesagem(loteId) {
+  const l = S.data.lotes.find(x => x.id === loteId), vivos = cabecas(eventosLote(l), hoje());
+  form('Pesagem - ' + esc(l.codigo), [
+    {k:'data', l:'Data', t:'date', req:true, def:hoje()}, {k:'qtd', l:'Animais pesados', t:'number', def:vivos},
+    {k:'pesoTotal', l:'Peso total (kg)', t:'number'}, {k:'pesoMedio', l:'ou peso médio (kg)', t:'number'},
+    {k:'individuais', l:'ou pesos individuais (um por linha: brinco;peso)', t:'textarea', full:true}
+  ], {}, d => {
+    const ind = d.individuais.split('\n').map(s => s.trim()).filter(Boolean).map(s => { const p = s.split(/[;\t]/); return p.length > 1 ? {brinco:p[0].trim(), peso:num(p[1])} : {brinco:'', peso:num(p[0])}; }).filter(x => x.peso > 0);
+    let {qtd, pesoTotal, pesoMedio} = d;
+    if (ind.length) { qtd = ind.length; pesoTotal = sum(ind, x => x.peso); pesoMedio = pesoTotal / qtd; }
+    else if (pesoTotal && qtd) pesoMedio = pesoTotal / qtd;
+    else pesoTotal = pesoMedio * qtd;
+    if (!(pesoMedio > 0) || !(qtd > 0)) { toast('Informe quantidade e peso.', true); return false; }
+    if (d.data < l.dataEntrada || bloqueado(d.data)) { if (d.data < l.dataEntrada) toast('Data anterior à entrada do lote.', true); return false; }
+    save('pesagens', {loteId, data:d.data, qtd, pesoTotal:r2(pesoTotal), pesoMedio:r2(pesoMedio), individuais:ind}); toast('Pesagem salva.');
+  });
+}
+ACT.pesar = id => formPesagem(id);
+ACT.delPes = id => { if (!bloqueado(S.data.pesagens.find(p => p.id === id).data)) confirmar('Excluir a pesagem?', () => remove('pesagens', id)); };
+ACT.verLote = id => { F.lote = id; F.tab.lt = 'balanco'; render(); window.scrollTo(0, 0); };
+ACT.voltarLotes = () => { F.lote = null; render(); };
+
+const INDICADORES = [['Custo acumulado',x => brl(x.custo)],['Custo por animal',x => brl(x.custoCab)],['Custo nutricional (R$/cab/dia)',x => brl(x.nutDia)],['Custo operacional (R$/cab/dia)',x => brl(x.opDia)],['Custo por kg de ganho',x => brl(x.custoKg)],['Custo da @ produzida',x => brl(x.custoArrProd)],['Custo da @ comercializada',x => brl(x.custoArrCom)],['GMD (kg/dia)',x => fmt(x.gmd, 3)],['Ganho em carcaça (kg/dia)',x => fmt(x.gmdCarcaca, 3)],['Preço de equilíbrio (R$/@)',x => brl(x.equilibrio)],['Lucro por animal',x => brl(x.lucroCab)],['Margem sobre a receita',x => pct(x.margem)],['ROI',x => pct(x.roi)],['Rentabilidade mensal equivalente',x => pct(x.rentMes)]];
+function relLote(x) {
+  const l = x.lote;
+  return {titulo:'Balanço do lote ' + l.codigo, sub:`${l.sistema} • ${x.dias} dias`, sec:[
+    {nome:'Resultado', cols:['Item','Valor'], rows:[['Animais vendidos', String(x.vendidos)],['Animais em estoque', String(x.vivos)],['Mortes', String(x.mortes)],['Aquisição', x.aquisicao],['Nutrição', x.nutricao],['Operacional', x.operacional],['Sanidade', x.sanidade],['Fretes e taxas', x.fretes],['Custo total', x.custo],['Receita líquida de venda', x.receita],['Custo dos animais vendidos', x.custoVendido],['Resultado do lote', x.resultado],['Estoque a custo', x.estoqueCusto]]},
+    {nome:'Indicadores', cols:['Indicador','Valor'], rows:INDICADORES.map(([n, f]) => [n, f(x)])},
+    {nome:'Custos detalhados', cols:['Data','Descrição','Grupo','Valor'], rows:[...x.custos].sort(by('data')).map(c => [br(c.data), c.desc, GRUPOS.find(g => g[0] === c.grupo)?.[1] || 'Transferência', c.valor])}
+  ]};
+}
+ACT.pdfLote = id => exportPDF(relLote(calcular(hoje()).lotes[id]));
+ACT.xlsLote = id => exportXLSX(relLote(calcular(hoje()).lotes[id]));
+
+V.lotes = () => {
+  const ed = can('lotes', 'e'), fin = veFinanceiro(), c = calcular(hoje()), todos = Object.values(c.lotes).sort((a, b) => by('codigo')(a.lote, b.lote));
+  const x = c.lotes[F.lote];
+  if (!x) {
+    let h = tabs('lts', [['lista','Lotes'], ...(fin ? [['comp','Comparativo'],['rateios','Rateios']] : [])]);
+    h += ed ? `<div class="bar">${btn('novoLote', '+ Lote', 'g')}${S.data.lotes.length ? btn('movAnimal', 'Movimentar animais', 'o') : ''}</div>` : '';
+    const futuros = S.data.lotes.filter(l => l.dataEntrada > hoje());
+    if (F.tab.lts === 'lista') h += todos.map(y => `<div class="card" data-act="verLote" data-id="${y.lote.id}" style="cursor:pointer"><h3>${esc(y.lote.codigo)} ${tag(y.lote.status === 'Finalizado' ? 'ok' : 'pendente').replace(/>[a-z]+</, '>' + esc(y.lote.status) + '<')}</h3><p class="mut">${esc(y.lote.sistema)} • ${esc(y.lote.categoria)} • ${y.dias} dias • entrada ${br(y.lote.dataEntrada)}</p><p><b>${y.vivos}</b> cab. • ${fmt(y.pesoAtual, 0)} kg${fin ? ` • custo ${brl(y.custo)}${y.vendidos ? ' • resultado ' + cor(y.resultado) : ''}` : ''}</p></div>`).join('')
+      + futuros.map(l => `<div class="card" data-act="editLote" data-id="${l.id}"><h3>${esc(l.codigo)}</h3><p class="mut">Entrada prevista para ${br(l.dataEntrada)} • ${l.qtdInicial} cab.</p></div>`).join('') || '<div class="card">Nenhum lote cadastrado.</div>';
+    if (F.tab.lts === 'comp') {
+      const melhor = todos.filter(y => y.vendidos).sort((a, b) => b.rentMes - a.rentMes)[0], gmd = [...todos].sort((a, b) => b.gmd - a.gmd)[0];
+      h += `<div class="kpis">${melhor ? kpi('Melhor rentabilidade mensal', esc(melhor.lote.codigo) + ' • ' + pct(melhor.rentMes), 'g') : ''}${gmd && gmd.gmd ? kpi('Melhor GMD', esc(gmd.lote.codigo) + ' • ' + fmt(gmd.gmd, 3) + ' kg', 'g') : ''}</div><div class="card">${table(['Indicador', ...todos.map(y => '>' + esc(y.lote.codigo))], INDICADORES.map(([n, f]) => [n, ...todos.map(f)]))}</div>`;
+    }
+    if (F.tab.lts === 'rateios') {
+      const linhas = [];
+      S.data.lancamentos.filter(l => l.tipo === 'despesa' && !l.loteId && mes(l.competencia) === F.mes).forEach(l => {
+        const rt = todos.flatMap(y => y.custos.filter(k => k.ref === l.id).map(k => [y, k.valor]));
+        rt.forEach(([y, v]) => linhas.push([esc(l.descricao), CRITERIOS.find(k => k[0] === (l.rateio || catDe(l)?.rateio))?.[1], esc(y.lote.codigo), brl(v), y.vivos ? brl(v / y.vivos) : '—']));
+      });
+      h += `<div class="bar"><div><label>Competência</label><input type="month" value="${F.mes}" data-change="mes"></div></div><div class="card">${table(['Despesa','Critério','Lote','>Valor rateado','>Por cabeça atual'], linhas)}<p class="mut">O critério é definido por categoria (Cadastros) e pode ser trocado em cada despesa.</p></div>`;
+    }
+    return h;
+  }
+  const l = x.lote;
+  let h = `<div class="bar">${btn('voltarLotes', '← Lotes', 'o')}${ed ? btn('editLote', 'Editar', 'o', l.id) + btn('movAnimal', 'Movimentar', '', l.id) + btn('pesar', 'Pesar', 'g', l.id) + btn('delLote', 'Excluir', 'o', l.id) : ''}</div><h2>${esc(l.codigo)} <span class="mut">${esc(l.sistema)} • ${esc(l.raca)} ${esc(nomeDe('propriedades', l.propriedadeId))} ${esc(l.pasto)}</span></h2>`;
+  h += tabs('lt', [...(fin ? [['balanco','Balanço'],['custos','Custos e receitas']] : [['resumo','Resumo']]), ['pes','Pesagens'],['movs','Movimentações']]);
+  const k = F.tab.lt;
+  const base = kpi('Cabeças em estoque', x.vivos) + kpi('Vendidas / mortes', x.vendidos + ' / ' + x.mortes) + kpi('Peso médio atual', fmt(x.pesoAtual, 0) + ' kg') + kpi('Dias', x.dias) + kpi('GMD', fmt(x.gmd, 3) + ' kg/dia');
+  if (k === 'resumo') h += `<div class="kpis">${base}</div>`;
+  if (k === 'balanco') h += `<div class="bar">${btn('pdfLote', 'PDF', 'o', l.id)}${btn('xlsLote', 'Excel', 'o', l.id)}</div><div class="kpis">${base}</div>
+    <div class="kpis">${kpi('Custo total', brl(x.custo), 'r')}${kpi('Receita de venda', brl(x.receita), 'g')}${kpi('Resultado realizado', x.vendidos ? cor(x.resultado) : '—')}${kpi('Estoque a custo', brl(x.estoqueCusto))}${kpi('Estoque a mercado', brl(x.mercado))}${x.vivos > 0 && x.mercado ? kpi('Valorização não realizada', cor(x.mercado - x.estoqueCusto), 'a') : ''}</div>
+    <div class="card"><h3>Composição dos custos</h3>${table(['Item','>Valor','>%'], [['Aquisição',x.aquisicao],['Nutrição',x.nutricao],['Operacional',x.operacional],['Sanidade',x.sanidade],['Fretes e taxas',x.fretes]].map(([n, v]) => [n, brl(v), pct(x.custo ? v / x.custo : 0)]), ['Total', brl(x.custo), ''])}</div>
+    <div class="card"><h3>Indicadores</h3>${table(['Indicador','>Valor'], INDICADORES.map(([n, f]) => [n, f(x)]))}<p class="mut">Indicadores de peso dependem de pesagem ou venda. Resultado, margem e ROI consideram só os animais já vendidos.</p></div>`;
+  if (k === 'custos') h += `<div class="card"><h3>Custos apropriados</h3>${table(['Data','Descrição','>Valor'], [...x.custos].sort(by('data', true)).map(y => [br(y.data), esc(y.desc), brl(y.valor)]), ['', 'Total', brl(x.custo)])}</div><div class="card"><h3>Receitas do lote</h3>${table(['Data','Descrição','>Valor','Status'], x.receitas.map(y => [br(y.competencia), esc(y.descricao), brl(y.valor), tag(statusLanc(y))]))}</div>`;
+  if (k === 'pes') {
+    const ps = pesagensDe(l.id);
+    let ant = {data:l.dataEntrada, pesoMedio:l.pesoEntrada};
+    const rows = ps.map(p => { const g = p.pesoMedio - ant.pesoMedio, d = diasEntre(ant.data, p.data); ant = p; return [br(p.data), p.qtd, fmt(p.pesoTotal, 0), fmt(p.pesoMedio, 1), fmt(g, 1), d > 0 ? fmt(g / d, 3) : '—', fmt(d > 0 || p.data > l.dataEntrada ? (p.pesoMedio - l.pesoEntrada) / Math.max(1, diasEntre(l.dataEntrada, p.data)) : 0, 3), (p.individuais?.length ? btn('verInd', 'Animais', 'o s', p.id) + ' ' : '') + (ed ? btn('delPes', '✕', 'o s', p.id) : '')]; });
+    h += `<div class="card">${table(['Data','>Animais','>Peso total','>Peso médio','>Ganho (kg)','>GMD período','>GMD acumulado',''], rows.reverse())}<p class="mut">Entrada: ${br(l.dataEntrada)} com ${fmt(l.pesoEntrada, 1)} kg.</p></div>`;
+  }
+  if (k === 'movs') h += `<div class="card">${table(['Data','Movimentação','>Cab.','>Peso','Detalhe',''], S.data.movAnimais.filter(m => m.loteId === l.id || m.destinoLoteId === l.id).sort(by('data', true)).map(m => [br(m.data), TIPOS_MOV.find(t => t[0] === m.tipo)?.[1], m.qtd || '', m.pesoMedio ? fmt(m.pesoMedio, 0) : '', esc([m.tipo === 'transf_lote' ? nomeDe('lotes', m.loteId) + ' → ' + nomeDe('lotes', m.destinoLoteId) : '', m.novoValor, nomeDe('propriedades', m.propriedadeId), m.obs].filter(Boolean).join(' • ')), ed && m.loteId === l.id ? btn('delMovA', '✕', 'o s', m.id) : '']), null)}<p class="mut">Entrada inicial: ${l.qtdInicial} cabeças em ${br(l.dataEntrada)}.</p></div>`;
+  return h;
+};
+ACT.verInd = id => { const p = S.data.pesagens.find(x => x.id === id); modal(`<h3>Pesos de ${br(p.data)}</h3>${table(['Brinco','>Peso (kg)'], p.individuais.map(i => [esc(i.brinco), fmt(i.peso, 1)]))}<div class="acts"><button class="btn" data-close>Fechar</button></div>`); };
+/* ===================== PATRIMÔNIO ===================== */
+const fBem = [
+  {k:'tipo', l:'Tipo', t:'select', opts:TIPOS_BEM}, {k:'nome', l:'Descrição', req:true},
+  {k:'qtd', l:'Quantidade', t:'number', def:1}, {k:'unidade', l:'Unidade'}, {k:'valorUnit', l:'Valor unitário (ou total da dívida)', t:'money', req:true},
+  {k:'data', l:'Data de aquisição / contratação', t:'date', req:true, def:hoje()},
+  {k:'depreciacao', l:'Depreciação ao ano (%)', t:'number'}, {k:'dataBaixa', l:'Data de baixa / quitação', t:'date'},
+  {k:'obs', l:'Observação', full:true, hint:'Estoque e saldo de dívida são atualizados manualmente aqui.'}
+];
+V.patrimonio = () => {
+  const ed = can('patrimonio', 'e'), b = balanco(hoje());
+  let h = tabs('pat', [['resumo','Balanço'],['rebanho','Rebanho'],['bens','Bens, insumos e dívidas'],['evolucao','Evolução']]);
+  const k = F.tab.pat;
+  if (k === 'resumo') h += `<div class="kpis">${kpi('Ativo total', brl(b.ativo), 'g')}${kpi('Passivo total', brl(b.passivo), 'r')}${kpi('Patrimônio líquido (custo)', brl(b.pl))}${kpi('Patrimônio líquido (mercado)', brl(b.plMercado))}</div>
+    <div class="card"><h3>Ativos</h3>${table(['Item','>Valor'], [['Caixa e bancos', brl(b.caixa)], ['Contas a receber', brl(b.receber)], ['Rebanho (custo)', brl(b.rebanho)], ...TIPOS_BEM.filter(t => !PASSIVOS.includes(t[0])).map(t => [t[1], brl(b.bens[t[0]])])], ['Total', brl(b.ativo)])}</div>
+    <div class="card"><h3>Passivos</h3>${table(['Item','>Valor'], [['Contas a pagar', brl(b.pagar)], ['Dívidas', brl(b.bens.divida)], ['Obrigações financeiras', brl(b.bens.obrigacao)]], ['Total', brl(b.passivo)])}</div>`;
+  if (k === 'rebanho') {
+    const a = Object.values(b.lotes).filter(x => x.vivos > 0);
+    h += `${ed ? `<div class="bar">${btn('cotacao', 'Atualizar preço de mercado (@)', 'g')}</div>` : ''}<div class="kpis">${kpi('Cabeças', sum(a, x => x.vivos))}${kpi('Valor de custo', brl(b.rebanho))}${kpi('Valor de mercado', brl(b.mercado))}${kpi('Diferença não realizada', cor(b.mercado - b.rebanho), 'a')}</div>
+    <div class="card">${table(['Lote','Categoria','>Cab.','>Peso','>@ totais','>R$/@','>Custo','>Mercado'], a.map(x => [esc(x.lote.codigo), esc(x.lote.categoria), x.vivos, fmt(x.pesoAtual, 0), fmt(x.vivos * x.pesoAtual * (x.lote.rendimento || 52) / 100 / 15, 1), precoMercado(x.lote.id, hoje()) ? brl(precoMercado(x.lote.id, hoje())) : '<span class="mut">sem preço</span>', brl(x.estoqueCusto), brl(x.mercado)]))}<p class="mut">Sem preço de mercado, o lote é mostrado pelo custo. A valorização estimada não entra no lucro.</p></div>
+    <div class="card"><h3>Histórico de preços</h3>${table(['Data','Lote','>R$/@',''], [...S.data.cotacoes].sort(by('data', true)).map(c => [br(c.data), esc(c.loteId ? nomeDe('lotes', c.loteId) : 'Todos'), brl(c.precoArroba), ed ? btn('delCot', '✕', 'o s', c.id) : '']))}</div>`;
+  }
+  if (k === 'bens') h += `${ed ? `<div class="bar">${btn('novo', '+ Item', 'g', 'bens')}</div>` : ''}<div class="card">${table(['Tipo','Descrição','>Qtd','Aquisição','>Valor atual',''], [...S.data.bens].sort(by('tipo')).map(x => [TIPOS_BEM.find(t => t[0] === x.tipo)?.[1], esc(x.nome), fmt(x.qtd || 1, 0) + ' ' + esc(x.unidade), br(x.data), brl(valorBem(x, hoje())), ed ? btn('edit', '✎', 'o s', x.id, 'bens') + ' ' + btn('del', '✕', 'o s', x.id, 'bens') : '']))}</div>`;
+  if (k === 'evolucao') {
+    const ms = Array.from({length:12}, (_, i) => mes(addMes(mes(hoje()) + '-01', i - 11))), bs = ms.map(m => balanco(fimMes(m) > hoje() ? hoje() : fimMes(m)));
+    h += `<div class="card">${chart(ms.map(m => nomeMes(m + '-01')), [{name:'PL a custo', color:'#19376d', data:bs.map(x => x.pl)}, {name:'PL a mercado', color:'#1b8a4b', data:bs.map(x => x.plMercado)}])}${table(['Mês','>Caixa','>Rebanho (custo)','>Rebanho (mercado)','>Passivo','>PL (custo)'], ms.map((m, i) => [nomeMes(m + '-01'), brl(bs[i].caixa), brl(bs[i].rebanho), brl(bs[i].mercado), brl(bs[i].passivo), brl(bs[i].pl)]))}</div>`;
+  }
+  return h;
+};
+ACT.cotacao = () => form('Preço de mercado da arroba', [
+  {k:'data', l:'Data', t:'date', req:true, def:hoje()}, {k:'precoArroba', l:'R$ por @', t:'money', req:true},
+  {k:'loteId', l:'Aplicar a', t:'select', opts:opts(S.data.lotes, 'codigo', 'Todos os lotes'), hint:'Um preço específico do lote tem prioridade sobre o geral.'}
+], {}, d => { if (d.precoArroba <= 0) return false; save('cotacoes', d); toast('Preço atualizado.'); });
+ACT.delCot = id => confirmar('Excluir este preço?', () => remove('cotacoes', id));
+
+/* ===================== PLANEJAMENTO ===================== */
+const fPlan = [
+  {k:'tipo', l:'Tipo', t:'select', opts:[['despesa','Despesa fixa / futura'],['compra','Compra programada de animais'],['investimento','Investimento'],['receita','Receita prevista']]},
+  {k:'descricao', l:'Descrição', req:true}, {k:'valor', l:'Valor (por mês, se repetir)', t:'money', req:true},
+  {k:'data', l:'Primeira data', t:'date', req:true, def:hoje()}, {k:'repetir', l:'Repetir por quantos meses', t:'number', def:1}
+];
+const SIM_F = [['qtd','Animais (cab.)',100],['pesoEnt','Peso de entrada (kg)',300],['precoKg','Compra (R$/kg)',14.8],['pesoSai','Peso de saída (kg)',580],['dias','Dias de engorda',225],['nutDia','Nutrição (R$/cab/dia)',7.1],['opDia','Operacional (R$/cab/dia)',2],['sanidade','Sanidade (R$/cab)',60],['fretes','Fretes e taxas (R$/cab)',100],['rend','Rendimento (%)',56],['preco','Venda (R$/@)',360]];
+function simular(p) {
+  const compra = p.qtd * p.pesoEnt * p.precoKg, nut = p.qtd * p.nutDia * p.dias, op = p.qtd * p.opDia * p.dias, out = p.qtd * (p.sanidade + p.fretes);
+  const custo = compra + nut + op + out, arr = p.qtd * p.pesoSai * p.rend / 100 / 15, receita = arr * p.preco, lucro = receita - custo, roi = custo ? lucro / custo : 0;
+  return {compra, nut, op, out, custo, receita, lucro, roi, mes:p.dias > 0 && roi > -1 ? Math.pow(1 + roi, 30 / p.dias) - 1 : 0, equil:arr ? custo / arr : 0, giro:custo, gmd:p.dias ? (p.pesoSai - p.pesoEnt) / p.dias : 0, arr};
+}
+V.planejamento = () => {
+  const ed = can('planejamento', 'e');
+  let h = tabs('pla', [['proj','Projeção de caixa'],['itens','Previsões'],['sim','Simulador']]);
+  const k = F.tab.pla;
+  if (k === 'proj') {
+    const P = projecao(12, F.cen || {preco:0, custo:0}), min = Math.min(...P.map(p => p.saldo)), pri = P.find(p => p.saldo < 0), c = F.cen || {preco:0, custo:0};
+    h += `<div class="bar"><div><label>Variação no preço de venda (%)</label><input value="${c.preco}" data-change="cenPreco" inputmode="decimal"></div><div><label>Variação no custo nutricional (%)</label><input value="${c.custo}" data-change="cenCusto" inputmode="decimal"></div></div>
+    <div class="kpis">${kpi('Saldo atual', brl(saldoCaixa()))}${kpi('Menor saldo previsto', cor(min), min < 0 ? 'r' : 'g')}${kpi('Necessidade de capital / novos aportes', brl(Math.max(0, -min)), min < 0 ? 'r' : 'g')}${kpi('Primeiro mês sem caixa', pri ? nomeMes(pri.m + '-01') : 'nenhum')}</div>
+    <div class="card">${chart(P.map(p => nomeMes(p.m + '-01')), [{name:'Saldo projetado', color:'#1b8a4b', data:P.map(p => p.saldo)}])}${table(['Mês','>A receber','>Venda de lotes','>Aportes','>Outras receitas','>A pagar','>Nutrição','>Programado','>Saldo'], P.map(p => [nomeMes(p.m + '-01'), brl(p.receber), brl(p.abate), brl(p.aportes), brl(p.planRec), brl(p.pagar), brl(p.nutricao), brl(p.planDesp), cor(p.saldo)]))}
+    <p class="mut">Considera contas em aberto (vencidas entram no mês atual), aportes previstos, previsões cadastradas, nutrição diária dos lotes e venda na data prevista pelo peso de saída. Não cadastre a mesma despesa como conta a pagar e como previsão.</p></div>`;
+  }
+  if (k === 'itens') h += `${ed ? `<div class="bar">${btn('novo', '+ Previsão', 'g', 'planejados')}</div>` : ''}<div class="card">${table(['Data','Tipo','Descrição','>Valor','>Meses',''], [...S.data.planejados].sort(by('data')).map(p => [br(p.data), fPlan[0].opts.find(o => o[0] === p.tipo)?.[1], esc(p.descricao), brl(p.valor), p.repetir || 1, ed ? btn('edit', '✎', 'o s', p.id, 'planejados') + ' ' + btn('del', '✕', 'o s', p.id, 'planejados') : '']))}</div>`;
+  if (k === 'sim') {
+    F.sim = F.sim || Object.fromEntries(SIM_F.map(f => [f[0], f[2]]));
+    const r = simular(F.sim), cen = [['Pessimista', -8, 10], ['Base', 0, 0], ['Otimista', 8, -5]].map(([n, pv, cv]) => [n, simular({...F.sim, preco:F.sim.preco * (1 + pv / 100), nutDia:F.sim.nutDia * (1 + cv / 100)})]);
+    h += `<div class="card"><h3>Simular compra de um novo lote</h3><div class="bar">${SIM_F.map(([id, l]) => `<div><label>${l}</label><input style="width:150px" inputmode="decimal" value="${String(F.sim[id]).replace('.', ',')}" data-change="sim" data-k="${id}"></div>`).join('')}</div></div>
+    <div class="kpis">${kpi('Capital necessário', brl(r.giro), 'a')}${kpi('Receita esperada', brl(r.receita), 'g')}${kpi('Lucro', cor(r.lucro))}${kpi('ROI', pct(r.roi))}${kpi('Ao mês', pct(r.mes))}${kpi('Equilíbrio (R$/@)', brl(r.equil))}${kpi('GMD necessário', fmt(r.gmd, 3) + ' kg')}</div>
+    <div class="card"><h3>Cenários</h3>${table(['Cenário','>Custo','>Receita','>Lucro','>ROI'], cen.map(([n, x]) => [n, brl(x.custo), brl(x.receita), cor(x.lucro), pct(x.roi)]))}<p class="mut">Pessimista: venda 8% menor e nutrição 10% maior. Otimista: venda 8% maior e nutrição 5% menor.</p>${ed ? btn('simProj', 'Incluir na projeção de caixa', 'o') : ''}</div>`;
+  }
+  return h;
+};
+ACT.simProj = () => form('Incluir simulação na projeção', [{k:'data', l:'Data da compra', t:'date', req:true, def:addMes(hoje(), 1)}], {}, d => {
+  const p = F.sim, r = simular(p), m = Math.max(1, Math.round(p.dias / 30));
+  save('planejados', {tipo:'compra', descricao:`Simulação: compra de ${p.qtd} animais`, valor:r2(r.compra), data:d.data, repetir:1});
+  save('planejados', {tipo:'despesa', descricao:'Simulação: custos de produção', valor:r2((r.nut + r.op + r.out) / m), data:d.data, repetir:m});
+  save('planejados', {tipo:'receita', descricao:'Simulação: venda', valor:r2(r.receita), data:addDias(d.data, p.dias), repetir:1});
+  toast('Incluído em Previsões (3 linhas).');
+});
+
+/* ===================== RELATÓRIOS ===================== */
+const RELS = [['fluxo','Fluxo de caixa','financeiro'],['dre','DRE gerencial'],['balanco','Balanço patrimonial gerencial'],['pagar','Contas a pagar'],['receber','Contas a receber'],['socios','Extrato dos sócios','socios'],['categorias','Despesas por categoria'],['lote','Balanço por lote'],['comparativo','Comparativo entre lotes'],['evolucao','Evolução patrimonial'],['projecao','Projeção financeira'],['inventario','Inventário do rebanho']];
+function periodo() {
+  const p = F.per || (F.per = {tipo:'mes', mes:mes(hoje()), ano:hoje().slice(0, 4), de:hoje().slice(0, 4) + '-01-01', ate:hoje(), lote:''});
+  if (p.tipo === 'mes') return {de:p.mes + '-01', ate:fimMes(p.mes), nome:nomeMes(p.mes + '-01')};
+  if (p.tipo === 'ano') return {de:p.ano + '-01-01', ate:p.ano + '-12-31', nome:'Ano ' + p.ano};
+  if (p.tipo === 'ciclo') { const x = calcular(hoje()).lotes[p.lote] || Object.values(calcular(hoje()).lotes)[0]; if (x) return {de:x.lote.dataEntrada, ate:x.fim, nome:'Ciclo do lote ' + x.lote.codigo, lote:x.lote.id}; }
+  return {de:p.de, ate:p.ate, nome:br(p.de) + ' a ' + br(p.ate)};
+}
+function relatorio(tipo) {
+  const P = periodo(), {de, ate} = P, titulo = RELS.find(r => r[0] === tipo)[1], rel = {titulo, sub:P.nome, sec:[]};
+  const sec = (nome, cols, rows) => rel.sec.push({nome, cols, rows});
+  const posicao = ate > hoje() ? hoje() : ate;
+  if (tipo === 'fluxo') {
+    const c = caixaPeriodo(de, ate);
+    sec('Resumo', ['Item','Valor'], [['Saldo inicial', c.inicial], ...(c.aberturas ? [['Saldos de abertura de contas no período', c.aberturas]] : []), ['Receitas operacionais', c.receitas], ['Despesas operacionais', -c.despesas], ['Resultado de caixa operacional', c.operacional], ['Aportes dos sócios', c.aportes], ['Outras entradas de sócios', c.outrasSocios], ['Aquisição de animais', -c.aquisicao], ['Retiradas dos sócios', -c.retiradas], ['Saldo final de caixa', c.final]]);
+    sec('Movimentações', ['Data','Histórico','Conta','Valor'], movimentos().filter(m => m.data >= de && m.data <= ate).map(m => [br(m.data), m.desc, nomeDe('contas', m.contaId), m.valor]));
+  }
+  if (tipo === 'dre') {
+    const d = dre(de, ate);
+    sec('Resultado econômico (competência)', ['Conta','Valor'], [...Object.entries(d.rec).map(([k, v]) => ['  ' + k, v]), ['RECEITA TOTAL', d.receita], ['(-) Custo dos animais vendidos e perdas', -d.cmv], ['RESULTADO BRUTO', d.bruto], ...Object.entries(d.desp).map(([k, v]) => ['  (-) ' + k, -v]), ['(-) Despesas não apropriadas a lotes', -d.despesas], ['(+/-) Juros, multas e descontos', d.financeiro], ['RESULTADO DO PERÍODO', d.resultado]]);
+  }
+  if (tipo === 'balanco') {
+    const b = balanco(posicao); rel.sub = 'Posição em ' + br(posicao);
+    sec('Ativo', ['Item','Valor'], [['Caixa e bancos', b.caixa], ['Contas a receber', b.receber], ['Rebanho (custo)', b.rebanho], ...TIPOS_BEM.filter(t => !PASSIVOS.includes(t[0])).map(t => [t[1], b.bens[t[0]]]), ['TOTAL DO ATIVO', b.ativo]]);
+    sec('Passivo e patrimônio', ['Item','Valor'], [['Contas a pagar', b.pagar], ['Dívidas', b.bens.divida], ['Obrigações financeiras', b.bens.obrigacao], ['TOTAL DO PASSIVO', b.passivo], ['PATRIMÔNIO LÍQUIDO (custo)', b.pl], ['Patrimônio líquido (rebanho a mercado)', b.plMercado]]);
+  }
+  if (tipo === 'pagar' || tipo === 'receber') {
+    const a = S.data.lancamentos.filter(l => l.tipo === (tipo === 'pagar' ? 'despesa' : 'receita') && saldoLanc(l) > .004 && l.vencimento <= ate).sort(by('vencimento'));
+    rel.sub = 'Em aberto com vencimento até ' + br(ate);
+    sec('', ['Vencimento','Descrição', tipo === 'pagar' ? 'Fornecedor' : 'Cliente','Categoria','Status','Em aberto'], [...a.map(l => [br(l.vencimento), l.descricao, nomeDe('contatos', l.pessoaId), catDe(l)?.nome || '', statusLanc(l), saldoLanc(l)]), ['', 'TOTAL', '', '', '', sum(a, l => saldoLanc(l))]]);
+  }
+  if (tipo === 'socios') S.data.socios.forEach(s => { const e = extratoSocio(s.id, ate); sec(s.nome, ['Data','Tipo','Finalidade','Situação','Valor'], [...e.mv.filter(m => m.data >= de).map(m => [br(m.data), TIPOS_SOCIO.find(t => t[0] === m.tipo)?.[1], m.finalidade || '', m.status, SINAL_SOCIO[m.tipo] * m.valor]), ['', 'Saldo de capital até ' + br(ate), '', '', e.saldo]]); });
+  if (tipo === 'categorias') {
+    const g = {}; S.data.lancamentos.filter(l => l.tipo === 'despesa' && l.competencia >= de && l.competencia <= ate).forEach(l => { const k = (catDe(l)?.nome || 'Sem categoria') + '|' + (l.sub || ''); g[k] = (g[k] || 0) + l.valor; });
+    const tot = sum(Object.values(g));
+    sec('Composição', ['Categoria','Subcategoria','%','Valor'], [...Object.entries(g).sort((a, b) => b[1] - a[1]).map(([k, v]) => [...k.split('|'), fmt(tot ? v / tot * 100 : 0, 1) + '%', v]), ['TOTAL', '', '', tot]]);
+  }
+  if (tipo === 'lote') { const c = calcular(posicao).lotes; (P.lote ? [c[P.lote]] : Object.values(c)).filter(Boolean).forEach(x => relLote(x).sec.slice(0, P.lote ? 3 : 2).forEach(s => sec(x.lote.codigo + ' - ' + s.nome, s.cols, s.rows))); rel.sub = 'Acumulado até ' + br(posicao); }
+  if (tipo === 'comparativo') { const a = Object.values(calcular(posicao).lotes); rel.sub = 'Acumulado até ' + br(posicao); sec('', ['Indicador', ...a.map(x => x.lote.codigo)], INDICADORES.map(([n, f]) => [n, ...a.map(f)])); }
+  if (tipo === 'evolucao') {
+    const rows = []; for (let m = mes(de); m <= mes(posicao) && rows.length < 60; m = mes(addMes(m + '-01', 1))) { const b = balanco(fimMes(m) > posicao ? posicao : fimMes(m)); rows.push([nomeMes(m + '-01'), b.caixa, b.rebanho, b.mercado, b.passivo, b.pl, b.plMercado]); }
+    sec('', ['Mês','Caixa','Rebanho (custo)','Rebanho (mercado)','Passivo','PL (custo)','PL (mercado)'], rows);
+  }
+  if (tipo === 'projecao') { rel.sub = 'Próximos 12 meses'; sec('', ['Mês','Entradas','Saídas','Saldo projetado'], projecao(12).map(p => [nomeMes(p.m + '-01'), p.entradas, -p.saidas, p.saldo])); }
+  if (tipo === 'inventario') {
+    const a = Object.values(calcular(posicao).lotes).filter(x => x.vivos > 0); rel.sub = 'Posição em ' + br(posicao);
+    sec('', ['Lote','Categoria','Raça','Cabeças','Peso médio','Valor de custo','Valor de mercado'], [...a.map(x => [x.lote.codigo, x.lote.categoria || '', x.lote.raca || '', String(x.vivos), fmt(x.pesoAtual, 0), x.estoqueCusto, x.mercado]), ['TOTAL', '', '', String(sum(a, x => x.vivos)), '', sum(a, x => x.estoqueCusto), sum(a, x => x.mercado)]]);
+  }
+  return rel;
+}
+const podeRel = r => !r[2] || can(r[2]);
+V.relatorios = () => {
+  let h = tabs('rel', [['rels','Relatórios'], ...(S.user.papel === 'socio' ? [] : [['fech','Fechamento mensal']])]);
+  if (F.tab.rel === 'rels') {
+    periodo(); const p = F.per, lista = RELS.filter(podeRel);
+    if (!lista.some(r => r[0] === F.rel)) F.rel = lista[0][0];
+    const rel = relatorio(F.rel), inp = (k, t) => `<input type="${t}" value="${p[k]}" data-change="per" data-k="${k}">`;
+    h += `<div class="bar"><div><label>Relatório</label><select data-change="rel">${lista.map(r => `<option value="${r[0]}" ${F.rel === r[0] ? 'selected' : ''}>${r[1]}</option>`).join('')}</select></div>
+    <div><label>Período</label><select data-change="per" data-k="tipo">${[['mes','Mensal'],['ano','Anual'],['livre','Personalizado'],['ciclo','Ciclo produtivo']].map(([k, l]) => `<option value="${k}" ${p.tipo === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+    ${p.tipo === 'mes' ? `<div><label>Mês</label>${inp('mes','month')}</div>` : p.tipo === 'ano' ? `<div><label>Ano</label>${inp('ano','number')}</div>` : p.tipo === 'livre' ? `<div><label>De</label>${inp('de','date')}</div><div><label>Até</label>${inp('ate','date')}</div>` : `<div><label>Lote</label><select data-change="per" data-k="lote">${S.data.lotes.map(l => `<option value="${l.id}" ${p.lote === l.id ? 'selected' : ''}>${esc(l.codigo)}</option>`).join('')}</select></div>`}
+    ${btn('relPDF', 'Exportar PDF', 'g')}${btn('relXLS', 'Exportar Excel', 'o')}</div>
+    <div class="card"><h3>${esc(rel.titulo)} <span class="mut">${esc(rel.sub)}</span></h3>${rel.sec.map(s => `${s.nome ? `<h3 style="margin-top:10px">${esc(s.nome)}</h3>` : ''}${table(s.cols.map((c, i) => (s.rows.some(r => typeof r[i] === 'number') ? '>' : '') + esc(c)), s.rows.map(r => r.map(v => typeof v === 'number' ? (v < 0 ? `<span class="neg">${brl(v)}</span>` : brl(v)) : esc(v))))}`).join('') || '<p class="mut">Sem dados.</p>'}</div>`;
+  } else {
+    const m = F.mes, c = caixaPeriodo(m + '-01', fimMes(m)), fechado = mesesFechados().includes(m), snap = S.data.fechamento.find(f => f.id === 'config')?.saldos?.[m];
+    h += `<div class="bar"><div><label>Mês</label><input type="month" value="${m}" data-change="mes"></div>${isAdmin() ? btn(fechado ? 'reabrir' : 'fechar', fechado ? 'Reabrir mês' : 'Fechar e bloquear mês', fechado ? 'o' : 'r') : ''}${btn('fechPDF', 'PDF com movimentações', 'o')}</div>
+    <div class="card"><h3>Fechamento de ${nomeMes(m + '-01')} ${tag(fechado ? 'ok' : 'pendente').replace(/>[a-z]+</, fechado ? '>fechado<' : '>aberto<')}</h3>${table(['Item','>Valor'], [['Saldo inicial', brl(c.inicial)], ...(c.aberturas ? [['Saldos de abertura de contas', brl(c.aberturas)]] : []), ['Receitas operacionais', brl(c.receitas)], ['Despesas operacionais', brl(c.despesas)], ['Resultado de caixa operacional', cor(c.operacional)], ['Aportes dos sócios', brl(c.aportes)], ...(c.outrasSocios ? [['Outras entradas de sócios', brl(c.outrasSocios)]] : []), ['Aquisição de animais', brl(c.aquisicao)], ['Retiradas dos sócios', brl(c.retiradas)]], ['Saldo final de caixa', brl(c.final)])}
+    <h3 style="margin-top:12px">Conferência por conta</h3>${table(['Conta','>Saldo no fim do mês'], S.data.contas.map(a => [esc(a.nome), brl(saldoCaixa(fimMes(m), a.id))]))}${snap != null && Math.abs(snap - c.final) > .009 ? `<div class="alert r">O saldo gravado no fechamento era ${brl(snap)}. Confira alterações feitas depois.</div>` : ''}</div>`;
+  }
+  return h;
+};
+ACT.relPDF = () => exportPDF(relatorio(F.rel));
+ACT.relXLS = () => exportXLSX(relatorio(F.rel));
+ACT.fechPDF = () => { const ant = F.per; F.per = {tipo:'mes', mes:F.mes}; const r = relatorio('fluxo'); r.titulo = 'Fechamento mensal'; F.per = ant; exportPDF(r); };
+function gravaFech(meses, saldos) { save('fechamento', {id:'config', meses, saldos}); }
+ACT.fechar = () => confirmar(`Fechar ${nomeMes(F.mes + '-01')}? Lançamentos desse mês ficam bloqueados.`, () => { const c = S.data.fechamento.find(f => f.id === 'config') || {}; gravaFech([...new Set([...(c.meses || []), F.mes])], {...c.saldos, [F.mes]:saldoCaixa(fimMes(F.mes))}); });
+ACT.reabrir = () => confirmar(`Reabrir ${nomeMes(F.mes + '-01')}?`, () => { const c = S.data.fechamento.find(f => f.id === 'config'); gravaFech(c.meses.filter(m => m !== F.mes), c.saldos); });
+/* ===================== CADASTROS ===================== */
+const fContato = tipo => [{k:'nome', l:'Nome', req:true, full:true}, {k:'doc', l:'CPF/CNPJ'}, {k:'contato', l:'Telefone / e-mail'}];
+const CAD = {
+  categorias:{nome:'Categorias', col:'categorias', f:[{k:'tipo', l:'Tipo', t:'select', opts:[['despesa','Despesa'],['receita','Receita']]}, {k:'nome', l:'Nome', req:true}, {k:'grupo', l:'Grupo de custo (despesas)', t:'select', opts:GRUPOS}, {k:'rateio', l:'Rateio padrão quando não há lote', t:'select', opts:CRITERIOS}, {k:'subs', l:'Subcategorias (separadas por vírgula)', full:true}, {k:'ativo', l:'Ativa', t:'check', def:true}],
+    cols:['Nome','Tipo','Grupo','Rateio','Subcategorias','Situação'], row:x => [esc(x.nome), x.tipo, x.tipo === 'despesa' ? GRUPOS.find(g => g[0] === x.grupo)?.[1] : '', x.tipo === 'despesa' ? CRITERIOS.find(c => c[0] === x.rateio)?.[1] : '', esc((x.subcategorias || []).join(', ')), x.ativo === false ? 'desativada' : 'ativa']},
+  fornecedores:{nome:'Fornecedores', col:'contatos', filtro:'fornecedor', f:fContato(), cols:['Nome','CPF/CNPJ','Contato'], row:x => [esc(x.nome), esc(x.doc), esc(x.contato)]},
+  clientes:{nome:'Clientes', col:'contatos', filtro:'cliente', f:fContato(), cols:['Nome','CPF/CNPJ','Contato'], row:x => [esc(x.nome), esc(x.doc), esc(x.contato)]},
+  contas:{nome:'Contas bancárias e caixas', col:'contas', f:[{k:'nome', l:'Nome', req:true}, {k:'tipo', l:'Tipo', t:'select', opts:['Banco','Caixa']}, {k:'saldoInicial', l:'Saldo inicial', t:'money'}, {k:'dataSaldo', l:'Data do saldo inicial', t:'date', req:true, def:hoje()}], cols:['Nome','Tipo','Saldo inicial','Desde'], row:x => [esc(x.nome), esc(x.tipo), brl(x.saldoInicial), br(x.dataSaldo)]},
+  centros:{nome:'Centros de custo', col:'centros', f:[{k:'nome', l:'Nome', req:true}], cols:['Nome'], row:x => [esc(x.nome)]},
+  propriedades:{nome:'Propriedades', col:'propriedades', f:[{k:'nome', l:'Nome', req:true}, {k:'cidade', l:'Cidade / UF'}, {k:'area', l:'Área (ha)', t:'number'}], cols:['Nome','Cidade','Área (ha)'], row:x => [esc(x.nome), esc(x.cidade), x.area || '']}
+};
+const FORMS = {contas:{t:'Conta', col:'contas', f:CAD.contas.f, m:'cadastros'}, socios:{t:'Sócio', col:'socios', f:fSocio, m:'socios'}, bens:{t:'Item patrimonial', col:'bens', f:fBem, m:'patrimonio'}, planejados:{t:'Previsão', col:'planejados', f:fPlan, m:'planejamento'}};
+Object.entries(CAD).forEach(([k, c]) => FORMS[k] = FORMS[k] || {t:c.nome, col:c.col, f:c.f, m:'cadastros', filtro:c.filtro});
+function abrirForm(key, id) {
+  const c = FORMS[key], x = id ? S.data[c.col].find(y => y.id === id) : null;
+  form((x ? 'Editar - ' : 'Novo - ') + c.t, c.f, x ? {...x, subs:(x.subcategorias || []).join(', ')} : {}, d => {
+    const o = {...x, ...d};
+    if (c.filtro) o.tipo = c.filtro;
+    if (key === 'categorias') { o.subcategorias = d.subs.split(',').map(s => s.trim()).filter(Boolean); delete o.subs; }
+    if (key === 'contas' && x && bloqueado(x.dataSaldo, d.dataSaldo)) return false;
+    save(c.col, o); toast('Salvo.');
+  });
+}
+ACT.novo = key => abrirForm(key);
+ACT.edit = (id, key) => abrirForm(key, id);
+ACT.del = (id, key) => {
+  const c = FORMS[key];
+  const usado = S.data.lancamentos.some(l => [l.categoriaId, l.pessoaId, l.contaId, l.centroId].includes(id) || (l.pagamentos || []).some(p => p.contaId === id)) || S.data.movSocios.some(m => m.contaId === id || m.socioId === id) || S.data.transferencias.some(t => t.de === id || t.para === id) || S.data.lotes.some(l => l.propriedadeId === id);
+  if (usado) return toast('Está em uso em lançamentos. Edite ou desative em vez de excluir.', true);
+  confirmar('Excluir este cadastro?', () => remove(c.col, id));
+};
+V.cadastros = () => {
+  const ed = can('cadastros', 'e');
+  const h = tabs('cad', [...Object.entries(CAD).map(([k, c]) => [k, c.nome]), ['rateio','Critérios de rateio']]), k = F.tab.cad;
+  if (k === 'rateio') return h + `<div class="card">${table(['Categoria de despesa','Critério padrão',''], S.data.categorias.filter(c => c.tipo === 'despesa' && c.grupo !== 'aquisicao').sort(by('nome')).map(c => [esc(c.nome), CRITERIOS.find(x => x[0] === c.rateio)?.[1], ed ? btn('edit', '✎', 'o s', c.id, 'categorias') : '']))}<p class="mut">Para lotes com entrada ou saída no meio do mês, prefira cabeças-dia. UA considera 450 kg.</p></div>`;
+  const c = CAD[k], a = S.data[c.col].filter(x => !c.filtro || x.tipo === c.filtro).sort(by('nome'));
+  return h + `${ed ? `<div class="bar">${btn('novo', '+ Novo', 'g', k)}</div>` : ''}<div class="card">${table([...c.cols, ''], a.map(x => [...c.row(x), ed ? btn('edit', '✎', 'o s', x.id, k) + ' ' + btn('del', '✕', 'o s', x.id, k) : '']))}</div>`;
+};
+
+/* ===================== CONFIGURAÇÕES ===================== */
+V.config = () => {
+  let h = tabs('cfg', [['usuarios','Usuários e permissões'],['empresas','Empresas'],['seguranca','Segurança e backup'],['historico','Histórico de alterações']]);
+  const k = F.tab.cfg;
+  if (k === 'usuarios') h += `<div class="bar">${btn('novoUser', '+ Usuário', 'g')}</div><div class="card">${table(['Nome','E-mail','Perfil','Situação',''], S.usuarios.map(u => [esc(u.nome), esc(u.email), PAPEIS[u.papel]?.nome, u.ativo === false ? 'bloqueado' : 'ativo', btn('editUser', '✎', 'o s', u.email) + (LOCAL ? '' : ' ' + btn('resetUser', 'Redefinir senha', 'o s', u.email))]))}${LOCAL ? '<p class="mut">Modo teste: os logins só passam a valer com o Firebase configurado.</p>' : ''}</div>`;
+  if (k === 'empresas') h += `<div class="bar">${btn('novaEmp', '+ Empresa', 'g')}</div><div class="card">${table(['Nome','CNPJ',''], S.empresas.map(e => [esc(e.nome), esc(e.cnpj), btn('editEmp', '✎', 'o s', e.id)]))}<p class="mut">Cada empresa tem dados separados. As propriedades (fazendas) ficam em Cadastros.</p></div>`;
+  if (k === 'seguranca') h += `<div class="card"><h3>Backup</h3><p class="mut">Baixa todos os dados desta empresa. Faça pelo menos uma vez por semana. ${LS.get('bkp_' + S.emp.id) ? 'Último: ' + br(LS.get('bkp_' + S.emp.id)) : 'Nenhum backup feito neste aparelho.'}</p><div class="acts" style="justify-content:flex-start">${btn('backup', 'Baixar backup', 'g')}${btn('restaurar', 'Restaurar backup', 'o')}</div></div>
+    <div class="card"><h3>Senha</h3>${LOCAL ? '<p class="mut">Disponível com o Firebase configurado.</p>' : btn('resetUser', 'Receber e-mail para trocar minha senha', 'o', S.user.email)}</div>
+    <div class="card"><h3>Dados de exemplo</h3><p class="mut">Preenche uma empresa vazia com os exemplos do projeto, para conferir as contas. Use numa empresa de teste.</p><div class="acts" style="justify-content:flex-start">${btn('exemplo', 'Carregar exemplo', 'o')}</div></div>`;
+  if (k === 'historico') h += `<div class="card">${table(['Quando','Usuário','Ação','Onde','Registro','Campos alterados','>Valor'], [...S.data.logs].sort(by('em', true)).slice(0, 400).map(l => [new Date(l.em).toLocaleString('pt-BR'), esc(l.por), l.acao, l.col, esc(l.resumo), esc(l.campos), l.valor != null ? brl(l.valor) : '']))}</div>`;
+  return h;
+};
+function formUser(email) {
+  const u = email ? S.usuarios.find(x => x.email === email) : null;
+  const perm = m => ({k:'p_' + m[0], l:m[1], t:'select', opts:[['', 'Sem acesso'], ['v', 'Só ver'], ['e', 'Ver e editar']], show:v => v.custom && v.papel !== 'admin'});
+  const val = u ? {...u, custom:true, ativo:u.ativo !== false, ...Object.fromEntries(MODULOS.map(m => ['p_' + m[0], u.perms?.[m[0]] || '']))} : {ativo:true, papel:'gestor'};
+  if (u) val.empresaTodas = (u.empresas || []).length === S.empresas.length;
+  form(u ? 'Editar usuário' : 'Novo usuário', [
+    {k:'nome', l:'Nome', req:true}, {k:'email', l:'E-mail (login)', req:true},
+    ...(u || LOCAL ? [] : [{k:'senha', l:'Senha inicial (mín. 6)', t:'password', req:true}]),
+    {k:'papel', l:'Perfil', t:'select', opts:Object.entries(PAPEIS).map(([k, p]) => [k, p.nome])},
+    {k:'socioId', l:'Qual sócio é este usuário', t:'select', opts:opts(S.data.socios), show:v => v.papel === 'socio'},
+    {k:'empresaTodas', l:'Acesso a todas as empresas (senão, só a atual)', t:'check', def:false},
+    {k:'ativo', l:'Acesso liberado', t:'check'},
+    {k:'custom', l:'Personalizar permissões', t:'check', full:true, show:v => v.papel !== 'admin'},
+    ...MODULOS.filter(m => m[0] !== 'config').map(perm)
+  ], val, async d => {
+    const mail = (u ? u.email : d.email).toLowerCase();
+    if (!/^\S+@\S+\.\S+$/.test(mail)) { toast('E-mail inválido.', true); return false; }
+    if (!u && S.usuarios.some(x => x.email === mail)) { toast('E-mail já cadastrado.', true); return false; }
+    if (d.papel === 'socio' && !d.socioId) { toast('Escolha o sócio.', true); return false; }
+    const perms = d.custom && d.papel !== 'admin' ? Object.fromEntries(MODULOS.filter(m => d['p_' + m[0]]).map(m => [m[0], d['p_' + m[0]]])) : {...PAPEIS[d.papel].perms};
+    if (d.papel === 'socio' && perms.socios) perms.socios = 'v';
+    if (!LOCAL && !u) {          // cria o login numa segunda instância para não derrubar a sessão do admin
+      const app2 = firebase.apps.find(a => a.name === 'novo') || firebase.initializeApp(FIREBASE_CONFIG, 'novo');
+      try { await app2.auth().createUserWithEmailAndPassword(mail, d.senha); }
+      catch (e) { if (e.code !== 'auth/email-already-in-use') throw new Error(e.code === 'auth/weak-password' ? 'Senha com 6 caracteres ou mais.' : 'Não foi possível criar o login (precisa de internet).'); }
+      await app2.auth().signOut();
+    }
+    const empresas = d.empresaTodas ? S.empresas.map(e => e.id) : [...new Set([...(u?.empresas || []), S.emp.id])];
+    saveUser({email:mail, nome:d.nome, papel:d.papel, perms, socioId:d.papel === 'socio' ? d.socioId : '', empresas, ativo:d.ativo});
+  });
+}
+function saveUser(u) {
+  if (LOCAL) { const a = S.usuarios.filter(x => x.email !== u.email).concat(u); LS.set('usuarios', a); S.usuarios = a; refresh(); }
+  else fdb.collection('usuarios').doc(u.email).set(u).catch(falha);
+  audit('salvou usuário', 'usuarios', {id:u.email, nome:u.nome});
+}
+ACT.novoUser = () => formUser();
+ACT.editUser = e => formUser(e);
+ACT.resetUser = async email => { try { await auth.sendPasswordResetEmail(email); toast('E-mail de redefinição enviado.'); } catch { toast('Não foi possível enviar (precisa de internet).', true); } };
+function formEmp(id) {
+  const e = id ? S.empresas.find(x => x.id === id) : null;
+  form(e ? 'Editar empresa' : 'Nova empresa', [{k:'nome', l:'Nome', req:true, full:true}, {k:'cnpj', l:'CNPJ / CPF', full:true}], e || {}, d => {
+    const o = {id:e?.id || uid(), ...d};
+    if (LOCAL) { S.empresas = S.empresas.filter(x => x.id !== o.id).concat(o); LS.set('empresas', S.empresas); }
+    else fdb.collection('empresas').doc(o.id).set(o).catch(falha);
+    if (!e) { if (LOCAL) S.empresas = LS.get('empresas', []); else S.empresas = S.empresas.concat(o); abrirEmpresa(o.id); setTimeout(() => semear(), 600); }
+    else { if (S.emp.id === o.id) S.emp = o; refresh(); }
+  });
+}
+ACT.novaEmp = () => formEmp();
+ACT.editEmp = id => formEmp(id);
+ACT.backup = () => {
+  const d = {app:APP_NOME, empresa:S.emp, em:new Date().toISOString(), dados:Object.fromEntries(COLS.map(c => [c, S.data[c]]))};
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(d)], {type:'application/json'})); a.download = `backup-max-agro-${hoje()}.json`; a.click();
+  LS.set('bkp_' + S.emp.id, hoje()); toast('Backup baixado. Anexos (fotos) não vão no arquivo.'); refresh();
+};
+ACT.restaurar = () => {
+  const i = document.createElement('input'); i.type = 'file'; i.accept = '.json';
+  i.onchange = async () => {
+    let d; try { d = JSON.parse(await i.files[0].text()); if (!d.dados) throw 0; } catch { return toast('Arquivo de backup inválido.', true); }
+    confirmar(`Restaurar o backup de ${esc(d.empresa?.nome)} (${new Date(d.em).toLocaleDateString('pt-BR')}) em "${esc(S.emp.nome)}"? Registros iguais serão sobrescritos.`, () => {
+      COLS.filter(c => c !== 'logs' && c !== 'fechamento').forEach(c => (d.dados[c] || []).forEach(x => save(c, x, true)));
+      audit('restaurou backup', 'empresa', {id:S.emp.id, nome:S.emp.nome}); toast('Backup restaurado.');
+    });
+  };
+  i.click();
+};
+
+/* ---------- categorias iniciais e exemplo ---------- */
+const CAT_DESP = [['Aquisição de animais','aquisicao','nenhum'],['Nutrição','nutricao','cab_dia'],['Sanidade','sanidade','cab_dia'],['Fretes','fretes','cab_dia'],['Mão de obra','operacional','cab_dia'],['Arrendamento','operacional','cab_dia'],['Combustíveis','operacional','cab_dia'],['Máquinas e equipamentos','operacional','nenhum'],['Manutenção de pastagens','operacional','cab_dia'],['Impostos e taxas','fretes','nenhum'],['Despesas administrativas','operacional','cab_dia'],['Energia elétrica','operacional','cab_dia'],['Água','operacional','cab_dia'],['Manutenção de instalações','operacional','cab_dia'],['Serviços terceirizados','operacional','cab_dia'],['Despesas financeiras','financeira','nenhum'],['Outras despesas','operacional','nenhum']];
+const CAT_REC = ['Venda para frigorífico','Venda de animais para reposição','Venda de animais para terceiros','Venda de insumos','Prestação de serviços','Venda de subprodutos','Receitas financeiras','Outras receitas'];
+const CENTROS = ['Recria','Engorda','Terminação','Agricultura','Administração','Estrutura','Maquinário','Transporte','Manutenção','Outros'];
+function semear() {
+  if (S.data.categorias.length) return;
+  const k = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\W+/g,'_');   // id fixo: não duplica
+  CAT_DESP.forEach(([nome, grupo, rateio]) => save('categorias', {id:'d_' + k(nome), tipo:'despesa', nome, grupo, rateio, subcategorias:[], ativo:true}, true));
+  CAT_REC.forEach(nome => save('categorias', {id:'r_' + k(nome), tipo:'receita', nome, subcategorias:[], ativo:true}, true));
+  CENTROS.forEach(nome => save('centros', {id:'c_' + k(nome), nome}, true));
+  if (!S.data.contas.length) save('contas', {id:'conta_caixa', nome:'Caixa', tipo:'Caixa', saldoInicial:0, dataSaldo:hoje().slice(0, 4) + '-01-01'}, true);
+}
+ACT.exemplo = () => {
+  if (S.data.lancamentos.length || S.data.lotes.length || S.data.socios.length) return toast('Só em empresa vazia. Crie uma empresa de teste.', true);
+  confirmar('Carregar dados de exemplo nesta empresa?', () => {
+    semear();
+    const m = mes(hoje()), d = (dia, off = 0) => mes(addMes(m + '-01', off)) + '-' + String(dia).padStart(2, '0');
+    save('contas', {id:'conta_banco', nome:'Banco', tipo:'Banco', saldoInicial:80000, dataSaldo:d(1)}, true);
+    [150000,100000,100000,100000].forEach((v, i) => { const s = save('socios', {nome:'Sócio 0' + (i+1), participacao:25, situacao:'Ativo', entrada:d(1,-8)}, true); save('movSocios', {socioId:s.id, tipo:'aporte', data:d(2,-8), valor:v, status:'realizado', contaId:'', finalidade:'Capital inicial', meses:[mes(d(2,-8))]}, true); });
+    const lote = save('lotes', {codigo:'Lote 001', sistema:'Recria e engorda', categoria:'Machos inteiros', sexo:'Macho', raca:'Nelore', qtdInicial:100, dataEntrada:addDias(d(1), -225), pesoEntrada:300, valorKg:14.8, valorCab:4440, valorTotal:444000, pesoSaida:580, rendimento:56, rendimentoEntrada:50, precoArroba:360, status:'Finalizado'}, true);
+    [['Nutrição','d_nutricao',160000],['Operacional','d_mao_de_obra',45000],['Sanidade','d_sanidade',6000],['Fretes e taxas','d_fretes',10000]].forEach(([n, c, v]) => save('lancamentos', {tipo:'despesa', descricao:n + ' - Lote 001', categoriaId:c, valor:v, competencia:addDias(d(1), -20), dataOperacao:addDias(d(1), -20), vencimento:d(1,6), loteId:lote.id, pagamentos:[], meses:[mes(addDias(d(1), -20))]}, true));
+    save('movAnimais', {id:'mv_ex', loteId:lote.id, tipo:'venda', data:d(1), qtd:100, pesoMedio:580, rendimento:56, precoArroba:360, valor:779520}, true);
+    save('lancamentos', {tipo:'receita', movId:'mv_ex', descricao:'Venda de 100 animais - Lote 001', categoriaId:'r_venda_para_frigorifico', valor:779520, competencia:d(1), dataOperacao:d(1), vencimento:d(28,1), loteId:lote.id, pagamentos:[], meses:[m]}, true);
+    toast('Exemplo carregado. O Lote 001 deve mostrar lucro de R$ 114.520,00.');
+  });
+};
+
+/* ===================== NAVEGAÇÃO, LOGIN E INÍCIO ===================== */
+let tela = 'dashboard', pend;
+function refresh() { clearTimeout(pend); pend = setTimeout(render, 60); }
+function render() {
+  if (!S.user || !S.emp) return;
+  const itens = MODULOS.filter(m => can(m[0]));
+  if (!itens.some(m => m[0] === tela)) tela = itens[0]?.[0];
+  $('#nav').innerHTML = `<div class="brand">MAX <span>AGRO</span></div>${itens.map(m => `<a data-act="ir" data-id="${m[0]}" class="${m[0] === tela ? 'on' : ''}">${m[1]}</a>`).join('')}<a data-act="sair">Sair</a><p style="font-size:11px;opacity:.6;padding:12px">${esc(S.user.nome)}<br>${PAPEIS[S.user.papel]?.nome}<br><br>${ASSINATURA}</p>`;
+  $('#emp').innerHTML = S.empresas.map(e => `<option value="${e.id}" ${e.id === S.emp.id ? 'selected' : ''}>${esc(e.nome)}</option>`).join('');
+  const y = window.scrollY;
+  try { $('#main').innerHTML = `<h2>${MODULOS.find(m => m[0] === tela)?.[1] || ''}</h2>` + (tela ? V[tela]() : '<div class="card">Nenhum acesso liberado.</div>'); }
+  catch (e) { console.error(e); $('#main').innerHTML = `<div class="card">Erro ao montar a tela: ${esc(e.message)}</div>`; }
+  window.scrollTo(0, y);
+  net();
+}
+ACT.ir = id => { tela = id; F.lote = null; F.q = F.status = ''; $('#nav').classList.remove('open'); render(); window.scrollTo(0, 0); };
+ACT.menu = () => $('#nav').classList.toggle('open');
+ACT.sair = async () => { if (LOCAL) return toast('Modo teste não tem login.'); await auth.signOut(); location.reload(); };
+document.addEventListener('change', e => {
+  const el = e.target, c = el.dataset.change; if (!c) { if (el.id === 'emp') abrirEmpresa(el.value); return; }
+  const v = el.value;
+  if (c === 'mes') { if (v) F.mes = v; }
+  else if (c === 'sim') F.sim[el.dataset.k] = num(v);
+  else if (c === 'per') { if (v || el.dataset.k === 'lote') F.per[el.dataset.k] = v; }
+  else if (c === 'cenPreco' || c === 'cenCusto') { F.cen = F.cen || {preco:0, custo:0}; F.cen[c === 'cenPreco' ? 'preco' : 'custo'] = num(v); }
+  else F[c] = v;
+  render();
+});
+function net() { const n = $('#net'); if (!n) return; n.textContent = LOCAL ? 'Modo teste' : navigator.onLine ? 'Online' : 'Offline'; n.className = LOCAL || !navigator.onLine ? 'off' : ''; }
+addEventListener('online', net); addEventListener('offline', net);
+
+// Cada perfil escuta só o que pode ler (igual às regras do Firestore).
+function podeLer(col) {
+  const fin = veFinanceiro(), socio = S.user.papel === 'socio';
+  if (isAdmin()) return true;
+  if (col === 'logs') return false;
+  if (['lancamentos','transferencias','contatos','bens','planejados','cotacoes'].includes(col)) return fin;
+  if (['socios','movSocios'].includes(col)) return fin || can('socios');
+  return true;
+}
+function abrirEmpresa(id) {
+  S.unsub.forEach(u => u()); S.unsub = [];
+  S.emp = S.empresas.find(e => e.id === id) || S.empresas[0];
+  LS.set('empAtual', S.emp.id); F.lote = null; F.socio = null;
+  COLS.forEach(c => S.data[c] = []);
+  if (LOCAL) COLS.forEach(c => S.data[c] = LS.get(S.emp.id + '_' + c, []));
+  else COLS.filter(podeLer).forEach(c => {
+    let q = colRef(c);
+    if (S.user.papel === 'socio' && c === 'movSocios') q = q.where('socioId', '==', S.user.socioId);
+    if (S.user.papel === 'socio' && c === 'socios') q = q.where('id', '==', S.user.socioId);
+    if (c === 'logs') q = q.orderBy('em', 'desc').limit(400);
+    S.unsub.push(q.onSnapshot(s => { S.data[c] = s.docs.map(d => d.data()); refresh(); }, e => console.warn(c, e.code)));
+  });
+  render();
+}
+function mostrarApp() { $('#login').hidden = true; $('#app').hidden = false; }
+async function entrar(fu) {
+  const email = fu.email.toLowerCase(), sup = SUPER_ADMINS.includes(email);
+  let u = null;
+  try { u = (await fdb.collection('usuarios').doc(email).get()).data(); } catch (e) { console.warn(e); }
+  if (sup) u = {...u, email, nome:u?.nome || 'Administrador', papel:'admin', ativo:true};
+  if (!u || u.ativo === false) { toast('Acesso não liberado. Fale com o administrador.', true); return auth.signOut(); }
+  S.user = u;
+  if (isAdmin()) {
+    S.unsub2 = fdb.collection('usuarios').onSnapshot(s => { S.usuarios = s.docs.map(d => d.data()); refresh(); });
+    const s = await fdb.collection('empresas').get(); S.empresas = s.docs.map(d => d.data());
+    if (!S.empresas.length) { const e = {id:'principal', nome:'Minha Empresa', cnpj:''}; await fdb.collection('empresas').doc(e.id).set(e); S.empresas = [e]; }
+  } else {
+    const docs = await Promise.all((u.empresas || []).map(id => fdb.collection('empresas').doc(id).get().catch(() => null)));
+    S.empresas = docs.filter(d => d?.exists).map(d => d.data());
+    if (!S.empresas.length) { toast('Nenhuma empresa liberada para este usuário.', true); return; }
+  }
+  mostrarApp(); abrirEmpresa(LS.get('empAtual'));
+  if (isAdmin()) { const s = await colRef('categorias').limit(1).get(); if (s.empty) { S.data.categorias = []; semear(); } }
+}
+function init() {
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (LOCAL) {
+    S.user = {email:SUPER_ADMINS[1], nome:'Administrador', papel:'admin'};
+    S.empresas = LS.get('empresas', [{id:'principal', nome:'Minha Empresa', cnpj:''}]); LS.set('empresas', S.empresas);
+    S.usuarios = LS.get('usuarios', []);
+    mostrarApp(); abrirEmpresa(LS.get('empAtual')); semear(); return;
+  }
+  if (!window.firebase) { $('#login').innerHTML = '<p style="color:#fff">Conecte à internet no primeiro acesso.</p>'; return; }
+  firebase.initializeApp(FIREBASE_CONFIG); auth = firebase.auth(); fdb = firebase.firestore();
+  fdb.enablePersistence({synchronizeTabs:true}).catch(() => {});
+  $('#loginForm').onsubmit = async e => {
+    e.preventDefault();
+    try { await auth.signInWithEmailAndPassword($('#email').value.trim(), $('#senha').value); }
+    catch { toast(navigator.onLine ? 'E-mail ou senha incorretos.' : 'Sem internet para entrar.', true); }
+  };
+  ACT.esqueci = () => { const e = $('#email').value.trim(); e ? ACT.resetUser(e) : toast('Digite seu e-mail primeiro.', true); };
+  auth.onAuthStateChanged(u => { if (u) entrar(u); });
+}
+init();
+
+</script>
+</body>
+</html>
