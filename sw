@@ -1,4 +1,4 @@
-const CACHE = 'aimexagro-v6';
+const CACHE = 'aimexagro-v7';
 const ARQ = ['./','index.html','manifest.json','icon-192.png','icon-512.png',
   ...['app','auth','firestore'].map(m => `https://www.gstatic.com/firebasejs/10.12.2/firebase-${m}-compat.js`),
   'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
