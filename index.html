@@ -1564,12 +1564,24 @@ const COLS_EX = ['lancamentos','movSocios','movAnimais','lotes','socios','contas
 function carregarExemplo() {
     semear();
     const m = mes(hoje()), d = (dia, off = 0) => mes(addMes(m + '-01', off)) + '-' + String(dia).padStart(2, '0');
-    save('contas', {exemplo:true, id:'conta_banco', nome:'Banco', tipo:'Banco', saldoInicial:80000, dataSaldo:d(1)}, true);
+    // pagamentos espalhados em 6 meses, para o gráfico Receitas x despesas
+    const pg = (valor, off, dia = 5) => ({id:'pg_ex_' + off, data:d(off ? dia : 1, off), valor:r2(valor), contaId:'conta_banco'});
+    const meses = (comp, pags) => [...new Set([mes(comp), ...pags.map(p => mes(p.data))])];
+    save('contas', {exemplo:true, id:'conta_banco', nome:'Banco', tipo:'Banco', saldoInicial:80000, dataSaldo:d(1,-8)}, true);
     [150000,100000,100000,100000].forEach((v, i) => { const s = save('socios', {exemplo:true, nome:'Sócio 0' + (i+1), participacao:25, situacao:'Ativo', entrada:d(1,-8)}, true); save('movSocios', {exemplo:true, socioId:s.id, tipo:'aporte', data:d(2,-8), valor:v, status:'realizado', contaId:'', finalidade:'Capital inicial', meses:[mes(d(2,-8))]}, true); });
     const lote = save('lotes', {exemplo:true, codigo:'Lote 001', sistema:'Recria e engorda', categoria:'Machos inteiros', sexo:'Macho', raca:'Nelore', qtdInicial:100, dataEntrada:addDias(d(1), -225), pesoEntrada:300, valorKg:14.8, valorCab:4440, valorTotal:444000, pesoSaida:580, rendimento:56, rendimentoEntrada:50, precoArroba:360, status:'Finalizado'}, true);
-    [['Nutrição','d_nutricao',160000],['Operacional','d_mao_de_obra',45000],['Sanidade','d_sanidade',6000],['Fretes e taxas','d_fretes',10000]].forEach(([n, c, v]) => save('lancamentos', {exemplo:true, tipo:'despesa', descricao:n + ' - Lote 001', categoriaId:c, valor:v, competencia:addDias(d(1), -20), dataOperacao:addDias(d(1), -20), vencimento:d(1,6), loteId:lote.id, pagamentos:[], meses:[mes(addDias(d(1), -20))]}, true));
-    save('movAnimais', {exemplo:true, id:'mv_ex', loteId:lote.id, tipo:'venda', data:d(1), qtd:100, pesoMedio:580, rendimento:56, precoArroba:360, valor:779520}, true);
-    save('lancamentos', {exemplo:true, tipo:'receita', movId:'mv_ex', descricao:'Venda de 100 animais - Lote 001', categoriaId:'r_venda_para_frigorifico', valor:779520, competencia:d(1), dataOperacao:d(1), vencimento:d(28,1), loteId:lote.id, pagamentos:[], meses:[m]}, true);
+    const comp = addDias(d(1,-5), -20);
+    [['Nutrição','d_nutricao',160000,[20000,24000,26000,30000,32000,14000]],['Operacional','d_mao_de_obra',45000,[7000,7000,7500,7500,8000,4000]],['Sanidade','d_sanidade',6000,[2500,0,2000,0,1500,0]],['Fretes e taxas','d_fretes',10000,[3000,0,0,3000,0,0]]].forEach(([n, c, v, parc]) => {
+      const pags = parc.map((x, i) => x ? pg(x, i - 5) : null).filter(Boolean);
+      save('lancamentos', {exemplo:true, tipo:'despesa', descricao:n + ' - Lote 001', categoriaId:c, valor:v, competencia:comp, dataOperacao:comp, vencimento:d(1,6), loteId:lote.id, pagamentos:pags, meses:meses(comp, pags)}, true);
+    });
+    // venda em 6 cargas (mesmo total de 100 cabeças e R$ 779.520,00); a última está metade a receber
+    [15,15,15,15,20,20].forEach((qtd, i) => {
+      const off = i - 5, data = d(1, off), valor = r2(7795.2 * qtd), id = 'mv_ex' + i;
+      save('movAnimais', {exemplo:true, id, loteId:lote.id, tipo:'venda', data, qtd, pesoMedio:580, rendimento:56, precoArroba:360, valor}, true);
+      const pags = [pg(off ? valor : valor / 2, off, 10)];
+      save('lancamentos', {exemplo:true, tipo:'receita', movId:id, descricao:'Venda de ' + qtd + ' animais - Lote 001', categoriaId:'r_venda_para_frigorifico', valor, competencia:data, dataOperacao:data, vencimento:off ? d(10, off) : d(28,1), loteId:lote.id, pagamentos:pags, meses:meses(data, pags)}, true);
+    });
     toast('Exemplo carregado. O Lote 001 deve mostrar lucro de R$ 114.520,00.');
 }
 // abre o cliente e espera os dados dele antes de conferir
