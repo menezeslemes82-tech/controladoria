@@ -129,7 +129,7 @@ let toastT;
 function toast(msg, err) { const t = $('#toast'); t.textContent = msg; t.className = err ? 'err' : ''; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = 'none', err ? 6000 : 2800); }
 
 /* ===================== DADOS ===================== */
-const COLS = ['categorias','contatos','contas','centros','propriedades','lancamentos','transferencias','socios','movSocios','lotes','movAnimais','pesagens','bens','cotacoes','planejados','fechamento','logs'];
+const COLS = ['categorias','contatos','contas','centros','propriedades','lancamentos','transferencias','socios','movSocios','lotes','movAnimais','pesagens','bens','cotacoes','planejados','insumos','movEstoque','fechamento','logs'];
 const S = { user:null, emp:null, empresas:[], usuarios:[], data:{}, unsub:[] };
 COLS.forEach(c => S.data[c] = []);
 let fdb = null, auth = null;
@@ -418,7 +418,7 @@ function calcular(ate = '9999-12-31') {
   const evs = Object.fromEntries(lotes.map(l => [l.id, eventosLote(l)]));
   const R = {}; lotes.forEach(l => R[l.id] = {lote:l, ev:evs[l.id], custos:[], receitas:[]});
   const naoAlocado = [];                        // despesas da empresa (vão direto ao resultado)
-  S.data.lancamentos.filter(l => l.competencia <= ate).forEach(l => {
+  S.data.lancamentos.filter(l => l.competencia <= ate && !l.estoqueMov).concat(consumos(ate)).forEach(l => {
     if (l.tipo === 'receita') { if (R[l.loteId]) R[l.loteId].receitas.push(l); return; }
     const g = grupoDe(l);
     if (l.loteId && R[l.loteId]) { R[l.loteId].custos.push({data:l.competencia, grupo:g, valor:l.valor, desc:l.descricao, ref:l.id}); return; }
@@ -542,6 +542,7 @@ function balanco(ate = hoje()) {
   const bens = Object.fromEntries(TIPOS_BEM.map(([k]) => [k, sum(S.data.bens.filter(b => b.tipo === k), b => valorBem(b, ate))]));
   const caixa = saldoCaixa(ate), receber = aberto('receita'), pagar = aberto('despesa');
   const rebanho = sum(Object.values(c.lotes), x => x.estoqueCusto), mercado = sum(Object.values(c.lotes), x => x.mercado);
+  bens.insumo += sum(Object.values(estoque(ate)), x => x.valor);
   const outros = sum(TIPOS_BEM.filter(t => !PASSIVOS.includes(t[0])), t => bens[t[0]]);
   const ativo = caixa + receber + rebanho + outros, passivo = pagar + bens.divida + bens.obrigacao, pl = ativo - passivo;
   return {caixa, receber, pagar, rebanho, mercado, bens, ativo, passivo, pl, plMercado:pl - rebanho + mercado, lotes:c.lotes};
@@ -583,9 +584,126 @@ function projecao(n = 12, cen = {preco:0, custo:0}) {
       if (mes(d) >= ini) add(d, p.tipo === 'receita' ? 'planRec' : 'planDesp', p.valor);
     }
   });
+  // o que já está em estoque não precisa ser comprado de novo
+  let credito = sum(Object.values(estoque(hoje())), x => x.valor);
+  P.forEach(p => { const u = Math.min(credito, p.nutricao); p.nutricao -= u; credito -= u; });
   let saldo = saldoCaixa(hoje());
   P.forEach(p => { p.entradas = p.receber + p.abate + p.planRec + p.aportes; p.saidas = p.pagar + p.nutricao + p.planDesp; saldo += p.entradas - p.saidas; p.saldo = saldo; });
   return P;
+}
+/* ===================== ESTOQUE DE INSUMOS ===================== */
+const TIPOS_EST = [['compra','Compra'],['inicial','Saldo que já existia'],['consumo','Baixa (consumo)'],['ajuste','Ajuste de inventário']];
+const linhasEst = m => S.data.lancamentos.filter(l => l.estoqueMov === m.id);
+// compra ligada ao financeiro: o valor acompanha o lançamento (mesmo se editado depois)
+const valorEntrada = m => { const l = linhasEst(m); return l.length ? sum(l, x => x.valor) : (m.valor || 0); };
+// custo médio ponderado, em ordem de data (entradas antes das saídas no mesmo dia)
+function estoque(ate = '9999-12-31') {
+  const E = {}; S.data.insumos.forEach(i => E[i.id] = {insumo:i, qtd:0, valor:0, medio:0, movs:[], falta:false});
+  const entra = m => m.tipo === 'compra' || m.tipo === 'inicial' || (m.tipo === 'ajuste' && m.qtd > 0);
+  S.data.movEstoque.filter(m => m.data <= ate && E[m.insumoId]).sort((a, b) => a.data.localeCompare(b.data) || entra(b) - entra(a)).forEach(m => {
+    const x = E[m.insumoId]; let v;
+    if (entra(m)) { v = m.tipo === 'ajuste' ? m.qtd * x.medio : valorEntrada(m); x.qtd += m.qtd; x.valor += v; }
+    else {
+      const q = Math.abs(m.qtd);
+      if (q > x.qtd + .0001) x.falta = true;
+      v = x.qtd > 0 ? x.valor * Math.min(1, q / x.qtd) : 0; x.qtd -= q; x.valor -= v;
+    }
+    if (Math.abs(x.qtd) < .0001) { x.qtd = 0; x.valor = 0; }
+    if (x.qtd > 0) x.medio = x.valor / x.qtd;
+    x.movs.push({m, valor:v});
+  });
+  return E;
+}
+// cada baixa vira custo na data do consumo (no lote escolhido ou rateado)
+function consumos(ate) {
+  return Object.values(estoque(ate)).flatMap(x => x.movs.filter(({m}) => m.tipo === 'consumo' || (m.tipo === 'ajuste' && m.qtd < 0)).map(({m, valor}) => ({id:'est_' + m.id, tipo:'despesa', descricao:(m.tipo === 'ajuste' ? 'Perda/ajuste: ' : 'Consumo: ') + x.insumo.nome, categoriaId:x.insumo.categoriaId, loteId:m.loteId || '', rateio:m.loteId ? '' : 'cab_dia', competencia:m.data, valor:r2(valor), pagamentos:[]})));
+}
+// despesas que são CUSTO: tudo menos compras para estoque, mais as baixas do estoque
+const despesasCusto = (ate = '9999-12-31') => S.data.lancamentos.filter(l => l.tipo === 'despesa' && !l.estoqueMov && l.competencia <= ate).concat(consumos(ate));
+const qtdTxt = (q, u) => fmt(q, q % 1 ? 2 : 0) + ' ' + esc(u || '');
+
+const fInsumo = () => [
+  {k:'nome', l:'Nome do insumo', req:true, hint:'Ex.: Milho'}, {k:'unidade', l:'Unidade', t:'select', opts:['kg','saca','tonelada','litro','unidade','dose']},
+  {k:'categoriaId', l:'Categoria de custo', t:'select', req:true, opts:opts(S.data.categorias.filter(c => c.tipo === 'despesa' && c.grupo !== 'aquisicao').sort(by('nome'))), def:'d_nutricao'},
+  {k:'minimo', l:'Avisar quando ficar abaixo de', t:'number'}
+];
+ACT.novoInsumo = id => {
+  const x = id ? S.data.insumos.find(i => i.id === id) : null;
+  form(x ? 'Editar insumo' : 'Novo insumo', fInsumo(), x || {}, d => { save('insumos', {...x, ...d}); toast('Insumo salvo.'); });
+};
+ACT.entradaEst = id => {
+  if (!S.data.insumos.length) return toast('Cadastre o insumo primeiro (+ Insumo).', true);
+  const livres = S.data.lancamentos.filter(l => l.tipo === 'despesa' && !l.estoqueMov && !l.loteId).sort(by('competencia', true));
+  const nova = v => v.origem === 'nova';
+  form('Entrada no estoque', [
+    {k:'insumoId', l:'Insumo', t:'select', req:true, opts:opts(S.data.insumos)},
+    {k:'origem', l:'Como foi essa compra', t:'select', full:true, opts:[['nova','Compra nova (lançar no financeiro)'],['lancada','Já lancei a despesa no financeiro'],['inicial','Saldo que já existia (não mexe no caixa)']]},
+    {k:'lancId', l:'Qual despesa', t:'select', full:true, show:v => v.origem === 'lancada', opts:[['', '—'], ...livres.map(l => [l.id, `${br(l.competencia)} • ${l.descricao} • ${brl(l.valor)}${l.totalParcelas > 1 ? ' (' + l.parcela + '/' + l.totalParcelas + ')' : ''}`])], hint:'Se foi parcelada, escolha qualquer parcela: entram todas.'},
+    {k:'qtd', l:'Quantidade', t:'number', req:true},
+    {k:'data', l:'Data de entrada no estoque', t:'date', req:true, def:hoje()},
+    {k:'valor', l:'Valor total (R$)', t:'money', show:v => v.origem !== 'lancada'},
+    {k:'pessoaId', l:'Fornecedor', t:'select', show:nova, opts:opts(S.data.contatos.filter(c => c.tipo === 'fornecedor').sort(by('nome')))},
+    {k:'vencimento', l:'Vencimento', t:'date', def:hoje(), show:nova},
+    {k:'contaId', l:'Se já pagou, conta usada', t:'select', show:nova, opts:opts(S.data.contas, 'nome', 'Ainda não paguei')}
+  ], {insumoId:id, origem:'nova'}, d => {
+    const ins = S.data.insumos.find(i => i.id === d.insumoId), mvId = uid();
+    if (d.qtd <= 0) { toast('Informe a quantidade.', true); return false; }
+    if (bloqueado(d.data)) return false;
+    let grupo = [];
+    if (d.origem === 'lancada') {
+      const l = S.data.lancamentos.find(x => x.id === d.lancId);
+      if (!l) { toast('Escolha a despesa.', true); return false; }
+      grupo = l.grupo ? S.data.lancamentos.filter(x => x.grupo === l.grupo) : [l];
+      if (bloqueado(...grupo.map(x => x.competencia))) return false;
+    } else if (d.valor <= 0) { toast('Informe o valor.', true); return false; }
+    if (d.origem === 'nova' && bloqueado(d.contaId ? d.vencimento || d.data : null)) return false;
+    save('movEstoque', {id:mvId, insumoId:d.insumoId, tipo:d.origem === 'inicial' ? 'inicial' : 'compra', data:d.data, qtd:d.qtd, valor:d.origem === 'lancada' ? sum(grupo, x => x.valor) : d.valor, descricao:ins.nome, meses:[mes(d.data)]});
+    grupo.forEach(l => save('lancamentos', {...l, estoqueMov:mvId}));
+    if (d.origem === 'nova') {
+      const pg = d.vencimento || d.data;
+      const o = {id:uid(), tipo:'despesa', estoqueMov:mvId, descricao:`Compra de ${ins.nome} (${fmt(d.qtd, 0)} ${ins.unidade})`, categoriaId:ins.categoriaId, pessoaId:d.pessoaId || '', valor:d.valor, dataOperacao:d.data, competencia:d.data, vencimento:pg, contaId:d.contaId || '', parcela:1, totalParcelas:1, pagamentos:d.contaId ? [{id:uid(), data:pg, valor:d.valor, contaId:d.contaId}] : []};
+      o.meses = mesesDe(o); save('lancamentos', o);
+    }
+    toast('Entrou no estoque.');
+  });
+};
+ACT.baixaEst = id => {
+  const x = estoque()[id];
+  form('Dar baixa: ' + esc(x.insumo.nome), [
+    {k:'tipo', l:'Tipo', t:'select', opts:[['consumo','Consumo'],['ajuste','Perda ou acerto (use - para diminuir)']]},
+    {k:'data', l:'Data', t:'date', req:true, def:hoje()},
+    {k:'qtd', l:`Quantidade (${x.insumo.unidade}) • saldo ${fmt(x.qtd, 0)}`, t:'number', req:true},
+    {k:'loteId', l:'Lote que consumiu', t:'select', opts:opts(S.data.lotes, 'codigo', 'Todos (ratear por cabeças-dia)')},
+    {k:'obs', l:'Observação', full:true}
+  ], {}, d => {
+    if (d.tipo === 'consumo' && d.qtd <= 0) { toast('Informe a quantidade.', true); return false; }
+    if (bloqueado(d.data)) return false;
+    const sai = d.tipo === 'consumo' ? d.qtd : Math.max(0, -d.qtd);
+    if (sai) {   // não deixa o saldo ficar negativo em nenhuma data
+      S.data.movEstoque.push({id:'_t', insumoId:id, tipo:'consumo', data:d.data, qtd:sai});
+      const falta = estoque()[id].falta; S.data.movEstoque.pop();
+      if (falta) { toast('Não há saldo suficiente nessa data.', true); return false; }
+    }
+    save('movEstoque', {...d, insumoId:id, descricao:x.insumo.nome, meses:[mes(d.data)]}); toast('Baixa registrada.');
+  });
+};
+ACT.delEst = id => {
+  const m = S.data.movEstoque.find(x => x.id === id), ls = linhasEst(m);
+  if (bloqueado(m.data)) return;
+  S.data.movEstoque = S.data.movEstoque.filter(x => x !== m);
+  const falta = estoque()[m.insumoId]?.falta; S.data.movEstoque.push(m);
+  if (falta) return toast('Exclua primeiro as baixas que usaram essa entrada.', true);
+  confirmar('Excluir esta movimentação?' + (ls.length ? ' A despesa continua no financeiro e volta a contar como custo direto. Para apagar também o gasto, exclua a despesa depois.' : ''), () => { ls.forEach(l => save('lancamentos', {...l, estoqueMov:''})); remove('movEstoque', id); });
+};
+ACT.delInsumo = id => S.data.movEstoque.some(m => m.insumoId === id) ? toast('Este insumo tem movimentações.', true) : confirmar('Excluir o insumo?', () => remove('insumos', id));
+function telaEstoque(ed) {
+  const E = Object.values(estoque()).sort((a, b) => by('nome')(a.insumo, b.insumo));
+  const movs = E.flatMap(x => x.movs.map(v => ({...v, i:x.insumo}))).sort((a, b) => b.m.data.localeCompare(a.m.data));
+  return `${ed ? `<div class="bar">${btn('novoInsumo', '+ Insumo', 'o')}${btn('entradaEst', '+ Entrada / compra', 'g')}</div>` : ''}
+  <div class="kpis">${kpi('Valor em estoque', brl(sum(E, x => x.valor)), 'g')}</div>
+  ${E.filter(x => x.insumo.minimo && x.qtd < x.insumo.minimo).map(x => `<div class="alert">Estoque baixo de <b>${esc(x.insumo.nome)}</b>: ${qtdTxt(x.qtd, x.insumo.unidade)}</div>`).join('')}
+  <div class="card"><h3>Saldo</h3>${table(['Insumo','>Saldo','>Custo médio','>Valor',''], E.map(x => [esc(x.insumo.nome), qtdTxt(x.qtd, x.insumo.unidade), x.qtd ? brl(x.medio) : '—', brl(x.valor), ed ? btn('baixaEst', 'Dar baixa', 'r s', x.insumo.id) + ' ' + btn('entradaEst', '+', 'g s', x.insumo.id) + ' ' + btn('novoInsumo', '✎', 'o s', x.insumo.id) + ' ' + btn('delInsumo', '✕', 'o s', x.insumo.id) : '']))}<p class="mut">A compra sai do caixa quando é paga. Vira custo do lote só quando você dá baixa.</p></div>
+  <div class="card"><h3>Movimentações</h3>${table(['Data','Insumo','Tipo','>Quantidade','>Valor','Lote',''], movs.map(({m, valor, i}) => [br(m.data), esc(i.nome), TIPOS_EST.find(t => t[0] === m.tipo)?.[1], qtdTxt(m.qtd, i.unidade), brl(valor), m.tipo === 'consumo' ? esc(m.loteId ? nomeDe('lotes', m.loteId) : 'Rateado') : '', ed ? btn('delEst', '✕', 'o s', m.id) : '']))}</div>`;
 }
 /* ===================== INÍCIO E FINANCEIRO ===================== */
 const V = {};                       // telas
@@ -687,6 +805,7 @@ ACT.editLanc = id => formLanc(S.data.lancamentos.find(x => x.id === id).tipo, id
 ACT.delLanc = id => {
   const l = S.data.lancamentos.find(x => x.id === id);
   if (bloqueado(l.competencia, ...(l.pagamentos || []).map(p => p.data))) return;
+  if (l.estoqueMov && S.data.movEstoque.some(m => m.id === l.estoqueMov)) return toast('Essa despesa está no estoque. Exclua primeiro a entrada em Financeiro › Estoque.', true);
   confirmar(`Excluir "${esc(l.descricao)}" (${brl(l.valor)})?`, () => remove('lancamentos', id));
 };
 ACT.baixa = id => {
@@ -736,7 +855,7 @@ const filtros = (comMes, status) => `<div class="bar">${comMes ? `<div><label>Co
 
 V.financeiro = () => {
   const ed = can('financeiro', 'e');
-  const t = tabs('fin', [['rec','Receitas'],['desp','Despesas'],['pagar','A pagar'],['receber','A receber'],['fluxo','Fluxo de caixa'],['bancos','Bancos'],['extrato','Extrato']]);
+  const t = tabs('fin', [['rec','Receitas'],['desp','Despesas'],['pagar','A pagar'],['receber','A receber'],['fluxo','Fluxo de caixa'],['bancos','Bancos'],['estoque','Estoque'],['extrato','Extrato']]);
   const k = F.tab.fin;
   let h = t + (ed ? `<div class="bar">${btn('novaRec', '+ Receita', 'g')}${btn('novaDesp', '+ Despesa', 'r')}${btn('novaTransf', 'Transferência', 'o')}${btn('importar', 'Importar planilha', 'o')}</div>` : '');
   if (k === 'rec' || k === 'desp') { const tp = k === 'rec' ? 'receita' : 'despesa'; h += filtros(true, [k === 'rec' ? 'recebido' : 'pago','pendente','parcial','vencido']) + `<div class="card">${listaLanc(l => l.tipo === tp && mes(l.competencia) === F.mes)}</div>`; }
@@ -749,6 +868,7 @@ V.financeiro = () => {
     const ano = F.mes.slice(0, 4), ms = MESES.map((_, i) => ano + '-' + String(i + 1).padStart(2, '0')), p = ms.map(m => caixaPeriodo(m + '-01', fimMes(m)));
     h += `<div class="bar"><div><label>Ano (escolha um mês)</label><input type="month" value="${F.mes}" data-change="mes"></div></div><div class="card">${chart(MESES, [{name:'Saldo final', color:'#19376d', data:p.map((x, i) => ms[i] <= mes(hoje()) ? x.final : 0)}])}${table(['Mês','>Saldo inicial','>Receitas','>Despesas','>Compra de animais','>Aportes','>Retiradas','>Saldo final'], p.map((x, i) => [MESES[i], brl(x.inicial), brl(x.receitas), brl(x.despesas), brl(x.aquisicao), brl(x.aportes), brl(x.retiradas), cor(x.final)]))}</div>`;
   }
+  if (k === 'estoque') h += telaEstoque(ed);
   if (k === 'bancos') {
     const aberto = l => Math.max(0, saldoLanc(l)) * (l.tipo === 'receita' ? 1 : -1);
     h += `<div class="bar">${ed ? btn('novo', '+ Conta ou caixa', '', 'contas') : ''}</div><div class="card">${table(['Conta','Tipo','>Saldo inicial','>Saldo atual','>Projetado (30 dias)',''], S.data.contas.map(c => {
@@ -1045,7 +1165,7 @@ V.lotes = () => {
     }
     if (F.tab.lts === 'rateios') {
       const linhas = [];
-      S.data.lancamentos.filter(l => l.tipo === 'despesa' && !l.loteId && mes(l.competencia) === F.mes).forEach(l => {
+      despesasCusto().filter(l => !l.loteId && mes(l.competencia) === F.mes).forEach(l => {
         const rt = todos.flatMap(y => y.custos.filter(k => k.ref === l.id).map(k => [y, k.valor]));
         rt.forEach(([y, v]) => linhas.push([esc(l.descricao), CRITERIOS.find(k => k[0] === (l.rateio || catDe(l)?.rateio))?.[1], esc(y.lote.codigo), brl(v), y.vivos ? brl(v / y.vivos) : '—']));
       });
@@ -1183,7 +1303,7 @@ function relatorio(tipo) {
   }
   if (tipo === 'socios') S.data.socios.forEach(s => { const e = extratoSocio(s.id, ate); sec(s.nome, ['Data','Tipo','Finalidade','Situação','Valor'], [...e.mv.filter(m => m.data >= de).map(m => [br(m.data), TIPOS_SOCIO.find(t => t[0] === m.tipo)?.[1], m.finalidade || '', m.status, SINAL_SOCIO[m.tipo] * m.valor]), ['', 'Saldo de capital até ' + br(ate), '', '', e.saldo]]); });
   if (tipo === 'categorias') {
-    const g = {}; S.data.lancamentos.filter(l => l.tipo === 'despesa' && l.competencia >= de && l.competencia <= ate).forEach(l => { const k = (catDe(l)?.nome || 'Sem categoria') + '|' + (l.sub || ''); g[k] = (g[k] || 0) + l.valor; });
+    const g = {}; despesasCusto(ate).filter(l => l.competencia >= de).forEach(l => { const k = (catDe(l)?.nome || 'Sem categoria') + '|' + (l.sub || ''); g[k] = (g[k] || 0) + l.valor; });
     const tot = sum(Object.values(g));
     sec('Composição', ['Categoria','Subcategoria','%','Valor'], [...Object.entries(g).sort((a, b) => b[1] - a[1]).map(([k, v]) => [...k.split('|'), fmt(tot ? v / tot * 100 : 0, 1) + '%', v]), ['TOTAL', '', '', tot]]);
   }
@@ -1253,7 +1373,7 @@ ACT.novo = key => abrirForm(key);
 ACT.edit = (id, key) => abrirForm(key, id);
 ACT.del = (id, key) => {
   const c = FORMS[key];
-  const usado = S.data.lancamentos.some(l => [l.categoriaId, l.pessoaId, l.contaId, l.centroId].includes(id) || (l.pagamentos || []).some(p => p.contaId === id)) || S.data.movSocios.some(m => m.contaId === id || m.socioId === id) || S.data.transferencias.some(t => t.de === id || t.para === id) || S.data.lotes.some(l => l.propriedadeId === id);
+  const usado = S.data.lancamentos.some(l => [l.categoriaId, l.pessoaId, l.contaId, l.centroId].includes(id) || (l.pagamentos || []).some(p => p.contaId === id)) || S.data.movSocios.some(m => m.contaId === id || m.socioId === id) || S.data.transferencias.some(t => t.de === id || t.para === id) || S.data.lotes.some(l => l.propriedadeId === id) || S.data.insumos.some(i => i.categoriaId === id);
   if (usado) return toast('Está em uso em lançamentos. Edite ou desative em vez de excluir.', true);
   confirmar('Excluir este cadastro?', () => remove(c.col, id));
 };
@@ -1478,7 +1598,7 @@ function podeLer(col) {
   const fin = veFinanceiro(), socio = S.user.papel === 'socio';
   if (isAdmin()) return true;
   if (col === 'logs') return false;
-  if (['lancamentos','transferencias','contatos','bens','planejados','cotacoes'].includes(col)) return fin;
+  if (['lancamentos','transferencias','insumos','movEstoque','contatos','bens','planejados','cotacoes'].includes(col)) return fin;
   if (['socios','movSocios'].includes(col)) return fin || can('socios');
   return true;
 }
