@@ -735,6 +735,7 @@ V.dashboard = () => {
   ${falta ? `<div class="alert r">Falta de caixa prevista em <b>${nomeMes(falta.m + '-01')}</b>. Necessidade de capital: <b>${brl(-Math.min(...proj.map(p => p.saldo)))}</b></div>` : ''}
   ${venc.slice(0, 6).map(l => `<div class="alert ${l.vencimento < hoje() ? 'r' : ''}">${l.vencimento < hoje() ? 'Vencido' : 'Vence'} ${br(l.vencimento)}: ${esc(l.descricao)}, <b>${brl(saldoLanc(l))}</b> a ${l.tipo === 'receita' ? 'receber' : 'pagar'}</div>`).join('')}
   ${venc.length > 6 ? `<p class="mut">e mais ${venc.length - 6} vencimentos.</p>` : ''}
+  ${exemploAntigo() ? `<div class="alert">Este exemplo é antigo e não tem histórico para o gráfico. ${btn('atualizarExemplo', 'Atualizar exemplo', 's')}</div>` : ''}
   <div class="card"><h3>Receitas x despesas (caixa)</h3>${chart(ult.map(x => nomeMes(x + '-01')), [{name:'Receitas', color:'#1b8a4b', data:per.map(p => p.receitas)}, {name:'Despesas', color:'#19376d', data:per.map(p => p.despesas)}])}</div>
   <div class="card"><h3>Resultado econômico por lote</h3>${table(['Lote','>Cabeças','>Custo','>Receita','>Resultado','>ROI'], Object.values(b.lotes).map(x => [esc(x.lote.codigo), x.vivos, brl(x.custo), brl(x.receita), x.vendidos ? cor(x.resultado) : '<span class="mut">em andamento</span>', x.vendidos ? pct(x.roi) : '—']))}</div>`;
 };
@@ -1592,6 +1593,20 @@ async function abrirEAguardar(id) {
 const comSenha = (titulo, fn) => form(titulo, [{k:'senha', l:'Senha de confirmação', t:'password', req:true, full:true}], {}, async d => {
   if (d.senha !== SENHA_EXEMPLO) { toast('Senha incorreta.', true); return false; }
   await fn();
+});
+// exemplo antigo (sem nada pago): só reconhece se a empresa tiver exatamente ele
+function exemploAntigo() {
+  const D = S.data, L = D.lancamentos;
+  return L.length === 5 && L.every(l => !(l.pagamentos || []).length) && D.movAnimais.length === 1 && D.movAnimais[0].id === 'mv_ex'
+    && D.lotes.length === 1 && D.lotes[0].codigo === 'Lote 001' && !D.transferencias.length
+    && D.socios.length === 4 && D.socios.every(x => /^Sócio 0[1-4]$/.test(x.nome))
+    && D.movSocios.length === 4 && D.movSocios.every(x => x.finalidade === 'Capital inicial');
+}
+ACT.atualizarExemplo = () => comSenha('Atualizar os dados de exemplo', async () => {
+  if (!exemploAntigo()) return toast('Os dados mudaram. Nada foi alterado.', true);
+  if (bloqueado(...S.data.lancamentos.flatMap(x => (x.meses || []).map(m => m + '-01')))) return;
+  ['lancamentos','movSocios','movAnimais','lotes','socios'].forEach(c => [...S.data[c]].forEach(x => remove(c, x.id, true)));
+  carregarExemplo(); toast('Exemplo atualizado com o histórico de 6 meses.');
 });
 ACT.exemploCli = id => {
   const e = S.empresas.find(x => x.id === id);
