@@ -595,7 +595,11 @@ function projecao(n = 12, cen = {preco:0, custo:0}) {
 const TIPOS_EST = [['compra','Compra'],['inicial','Saldo que já existia'],['consumo','Baixa (consumo)'],['ajuste','Ajuste de inventário']];
 const linhasEst = m => S.data.lancamentos.filter(l => l.estoqueMov === m.id);
 // compra ligada ao financeiro: o valor acompanha o lançamento (mesmo se editado depois)
-const valorEntrada = m => { const l = linhasEst(m); return l.length ? sum(l, x => x.valor) : (m.valor || 0); };
+const extrasEst = m => linhasEst(m).filter(l => l.estoqueExtra);     // frete, comissão etc.
+const valorEntrada = m => { const p = linhasEst(m).filter(l => !l.estoqueExtra); return (p.length ? sum(p, x => x.valor) : (m.valor || 0)) + sum(extrasEst(m), x => x.valor); };
+const comprasEst = () => S.data.movEstoque.filter(m => m.tipo === 'compra' || m.tipo === 'inicial').sort(by('data', true));
+const nomeCompra = m => `${br(m.data)} • ${m.descricao} • ${fmt(m.qtd, 0)} ${S.data.insumos.find(i => i.id === m.insumoId)?.unidade || ''}`;
+ACT.extraEst = id => formLanc('despesa', null, {estoqueMov:id});
 // custo médio ponderado, em ordem de data (entradas antes das saídas no mesmo dia)
 function estoque(ate = '9999-12-31') {
   const E = {}; S.data.insumos.forEach(i => E[i.id] = {insumo:i, qtd:0, valor:0, medio:0, movs:[], falta:false});
@@ -703,7 +707,7 @@ function telaEstoque(ed) {
   <div class="kpis">${kpi('Valor em estoque', brl(sum(E, x => x.valor)), 'g')}</div>
   ${E.filter(x => x.insumo.minimo && x.qtd < x.insumo.minimo).map(x => `<div class="alert">Estoque baixo de <b>${esc(x.insumo.nome)}</b>: ${qtdTxt(x.qtd, x.insumo.unidade)}</div>`).join('')}
   <div class="card"><h3>Saldo</h3>${table(['Insumo','>Saldo','>Custo médio','>Valor',''], E.map(x => [esc(x.insumo.nome), qtdTxt(x.qtd, x.insumo.unidade), x.qtd ? brl(x.medio) : '—', brl(x.valor), ed ? btn('baixaEst', 'Dar baixa', 'r s', x.insumo.id) + ' ' + btn('entradaEst', '+', 'g s', x.insumo.id) + ' ' + btn('novoInsumo', '✎', 'o s', x.insumo.id) + ' ' + btn('delInsumo', '✕', 'o s', x.insumo.id) : '']))}<p class="mut">A compra sai do caixa quando é paga. Vira custo do lote só quando você dá baixa.</p></div>
-  <div class="card"><h3>Movimentações</h3>${table(['Data','Insumo','Tipo','>Quantidade','>Valor','Lote',''], movs.map(({m, valor, i}) => [br(m.data), esc(i.nome), TIPOS_EST.find(t => t[0] === m.tipo)?.[1], qtdTxt(m.qtd, i.unidade), brl(valor), m.tipo === 'consumo' ? esc(m.loteId ? nomeDe('lotes', m.loteId) : 'Rateado') : '', ed ? btn('delEst', '✕', 'o s', m.id) : '']))}</div>`;
+  <div class="card"><h3>Movimentações</h3>${table(['Data','Insumo','Tipo','>Quantidade','>Valor','Lote',''], movs.map(({m, valor, i}) => { const ex = extrasEst(m), ent = m.tipo === 'compra' || m.tipo === 'inicial'; return [br(m.data), esc(i.nome), TIPOS_EST.find(t => t[0] === m.tipo)?.[1], qtdTxt(m.qtd, i.unidade), brl(valor) + (ex.length ? `<div class="mut">${ex.map(l => `<a href="#" data-act="verLanc" data-id="${l.id}">${esc(l.descricao)}</a> ${brl(l.valor)}`).join('<br>')}</div>` : ''), m.tipo === 'consumo' ? esc(m.loteId ? nomeDe('lotes', m.loteId) : 'Rateado') : '', ed ? (ent ? btn('extraEst', '+ Frete / comissão', 'g s', m.id) + ' ' : '') + btn('delEst', '✕', 'o s', m.id) : '']; }))}</div>`;
 }
 /* ===================== INÍCIO E FINANCEIRO ===================== */
 const V = {};                       // telas
@@ -761,10 +765,11 @@ function formLanc(tipo, id, pre) {
       {k:'dataPg', l:rec ? 'Data do recebimento' : 'Data do pagamento', t:'date', def:hoje(), show:x => x.quitado}]),
     {k:'forma', l:rec ? 'Forma de recebimento' : 'Forma de pagamento', t:'select', opts:['', ...FORMAS]},
     {k:'contaId', l:'Conta bancária ou caixa', t:'select', opts:opts(S.data.contas)},
-    {k:'loteId', l:'Lote vinculado', t:'select', opts:opts(lotes, 'codigo')},
+    ...(rec || (l?.estoqueMov && !l.estoqueExtra) || !comprasEst().length ? [] : [{k:'estoqueMov', l:'Somar ao custo de uma compra do estoque (frete, comissão...)', t:'select', full:true, opts:[['', 'Não, é uma despesa comum'], ...comprasEst().map(m => [m.id, nomeCompra(m)])]}]),
+    {k:'loteId', l:'Lote vinculado', t:'select', show:x => !x.estoqueMov, opts:opts(lotes, 'codigo')},
     {k:'centroId', l:'Centro de custo', t:'select', opts:opts(S.data.centros)},
-    ...(rec ? [] : [{k:'rateio', l:'Critério de rateio', t:'select', show:x => !x.loteId, opts:[['', 'Padrão da categoria'], ...CRITERIOS], full:true},
-      ...lotes.map(x => ({k:'rt_' + x.id, l:`Lote ${x.codigo}: consumo / % / valor`, t:'number', show:y => !y.loteId && ['consumo','percentual','fixo'].includes(critEf(y))}))]),
+    ...(rec ? [] : [{k:'rateio', l:'Critério de rateio', t:'select', show:x => !x.loteId && !x.estoqueMov, opts:[['', 'Padrão da categoria'], ...CRITERIOS], full:true},
+      ...lotes.map(x => ({k:'rt_' + x.id, l:`Lote ${x.codigo}: consumo / % / valor`, t:'number', show:y => !y.loteId && !y.estoqueMov && ['consumo','percentual','fixo'].includes(critEf(y))}))]),
     {k:'arquivo', l:'Nota fiscal ou comprovante' + (l?.anexoId ? ' (já tem anexo; envie para trocar)' : ''), t:'file', full:true},
     {k:'obs', l:'Observações', t:'textarea', full:true}
   ], v, async d => {
@@ -778,12 +783,20 @@ function formLanc(tipo, id, pre) {
       if (crit === 'fixo' && tot > dados.valor + .01) { toast('Os valores fixos passam do total.', true); return false; }
     }
     if (bloqueado(dados.competencia, quitado ? dataPg : null)) return false;
+    if ('estoqueMov' in dados) {          // custo acessório de uma compra do estoque
+      const datas = [dados.estoqueMov, l?.estoqueMov].map(i => S.data.movEstoque.find(m => m.id === i)?.data);
+      if (bloqueado(...datas)) return false;
+      dados.estoqueExtra = !!dados.estoqueMov;
+      if (dados.estoqueExtra) { dados.loteId = ''; Object.keys(rateioMap).forEach(k => delete rateioMap[k]); }
+    }
     let anexoId = l?.anexoId || '';
     if (arquivo) anexoId = save('anexos', await lerAnexo(arquivo), true).id;
     if (l) {
       const pago = pagoPrincipal(l);
       if (dados.valor < pago - .004) { toast('Já há ' + brl(pago) + ' baixados; o valor não pode ser menor.', true); return false; }
       const o = {...l, ...dados, rateioMap, anexoId}; o.meses = mesesDe(o); save('lancamentos', o);
+      // parcelas do mesmo gasto acompanham o vínculo
+      if ('estoqueMov' in dados && l.grupo) S.data.lancamentos.filter(x => x.grupo === l.grupo && x.id !== l.id && (x.estoqueMov || '') !== dados.estoqueMov).forEach(x => save('lancamentos', {...x, estoqueMov:dados.estoqueMov, estoqueExtra:dados.estoqueExtra, loteId:dados.loteId}));
     } else {
       const n = Math.max(1, Math.min(120, Math.round(parcelas) || 1)), grupo = n > 1 ? uid() : '';
       const base = Math.floor(dados.valor / n * 100) / 100;
@@ -805,7 +818,7 @@ ACT.editLanc = id => formLanc(S.data.lancamentos.find(x => x.id === id).tipo, id
 ACT.delLanc = id => {
   const l = S.data.lancamentos.find(x => x.id === id);
   if (bloqueado(l.competencia, ...(l.pagamentos || []).map(p => p.data))) return;
-  if (l.estoqueMov && S.data.movEstoque.some(m => m.id === l.estoqueMov)) return toast('Essa despesa está no estoque. Exclua primeiro a entrada em Financeiro › Estoque.', true);
+  if (l.estoqueMov && !l.estoqueExtra && S.data.movEstoque.some(m => m.id === l.estoqueMov)) return toast('Essa despesa está no estoque. Exclua primeiro a entrada em Financeiro › Estoque.', true);
   confirmar(`Excluir "${esc(l.descricao)}" (${brl(l.valor)})?`, () => remove('lancamentos', id));
 };
 ACT.baixa = id => {
