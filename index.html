@@ -1405,8 +1405,7 @@ V.config = () => {
   if (k === 'usuarios') h += `<div class="bar">${btn('novoUser', '+ Usuário', 'g')}</div><div class="card">${table(['Nome','E-mail','Perfil','Situação',''], S.usuarios.map(u => [esc(u.nome), esc(u.email), PAPEIS[u.papel]?.nome, u.ativo === false ? 'bloqueado' : 'ativo', btn('editUser', '✎', 'o s', u.email) + (LOCAL ? '' : ' ' + btn('resetUser', 'Redefinir senha', 'o s', u.email))]))}${LOCAL ? '<p class="mut">Modo teste: os logins só passam a valer com o Firebase configurado.</p>' : ''}</div>`;
   if (k === 'empresas') h += `<div class="bar">${isSuper() ? btn('novaEmp', '+ Empresa', 'g') : ''}</div><div class="card">${table(['Nome','CNPJ',''], S.empresas.map(e => [esc(e.nome), esc(e.cnpj), btn('editEmp', '✎', 'o s', e.id)]))}<p class="mut">Cada empresa tem dados separados. As propriedades (fazendas) ficam em Cadastros.</p></div>`;
   if (k === 'seguranca') h += `<div class="card"><h3>Backup</h3><p class="mut">Baixa todos os dados desta empresa. Faça pelo menos uma vez por semana. ${LS.get('bkp_' + S.emp.id) ? 'Último: ' + br(LS.get('bkp_' + S.emp.id)) : 'Nenhum backup feito neste aparelho.'}</p><div class="acts" style="justify-content:flex-start">${btn('backup', 'Baixar backup', 'g')}${btn('restaurar', 'Restaurar backup', 'o')}</div></div>
-    <div class="card"><h3>Senha</h3>${LOCAL ? '<p class="mut">Disponível com o Firebase configurado.</p>' : btn('resetUser', 'Receber e-mail para trocar minha senha', 'o', S.user.email)}</div>
-    <div class="card"><h3>Dados de exemplo</h3><p class="mut">Preenche uma empresa vazia com os exemplos do projeto, para conferir as contas. Use numa empresa de teste.</p><div class="acts" style="justify-content:flex-start">${btn('exemplo', 'Carregar exemplo', 'o')}</div></div>`;
+    <div class="card"><h3>Senha</h3>${LOCAL ? '<p class="mut">Disponível com o Firebase configurado.</p>' : btn('resetUser', 'Receber e-mail para trocar minha senha', 'o', S.user.email)}</div>`;
   if (k === 'historico') h += `<div class="card">${table(['Quando','Usuário','Ação','Onde','Registro','Campos alterados','>Valor'], [...S.data.logs].sort(by('em', true)).slice(0, 400).map(l => [new Date(l.em).toLocaleString('pt-BR'), esc(l.por), l.acao, l.col, esc(l.resumo), esc(l.campos), l.valor != null ? brl(l.valor) : '']))}</div>`;
   return h;
 };
@@ -1487,7 +1486,7 @@ V.geral = () => {
   const nomeEmp = id => S.empresas.find(e => e.id === id)?.nome || '';
   const kp = `<div class="kpis">${kpi('Pedidos aguardando', (S.pedidos || []).length, 'a')}${kpi('Clientes ativos', S.empresas.filter(e => e.ativo !== false).length, 'g')}${kpi('Clientes bloqueados', S.empresas.filter(e => e.ativo === false).length, 'r')}${kpi('Usuários', S.usuarios.length)}</div>`;
   if (k === 'pedidos') return kp + h + ((S.pedidos || []).map(p => `<div class="card"><h3>${esc(p.fazenda)}</h3><p>${esc(p.nome)} • ${esc(p.email)}</p><p class="mut">${esc(p.telefone)} • pedido em ${new Date(p.em).toLocaleDateString('pt-BR')}</p><div class="acts" style="justify-content:flex-start">${btn('aprovar', 'Liberar', 'g', p.email)}${btn('recusar', 'Recusar', 'o', p.email)}</div></div>`).join('') || '<div class="card">Nenhum pedido aguardando. Quem toca em "Solicitar acesso" na tela de entrada aparece aqui.</div>');
-  if (k === 'clientes') return kp + h + `<div class="bar">${btn('novaEmp', '+ Cliente', 'g')}</div><div class="card">${table(['Cliente','>Usuários','Situação',''], [...S.empresas].sort(by('nome')).map(e => [esc(e.nome), S.usuarios.filter(u => u.empresas?.includes(e.id)).length, tag(e.ativo === false ? 'vencido' : 'ok').replace(/>[a-z]+</, e.ativo === false ? '>bloqueado<' : '>ativo<'), btn('abrirCli', 'Abrir', 's', e.id) + ' ' + btn('travaEmp', e.ativo === false ? 'Liberar' : 'Bloquear', e.ativo === false ? 'g s' : 'r s', e.id) + ' ' + btn('editEmp', '✎', 'o s', e.id)]))}<p class="mut">Bloquear um cliente corta o acesso de todos os usuários dele. Os dados ficam guardados.</p></div>`;
+  if (k === 'clientes') return kp + h + `<div class="bar">${btn('novaEmp', '+ Cliente', 'g')}</div><div class="card">${table(['Cliente','>Usuários','Situação',''], [...S.empresas].sort(by('nome')).map(e => [esc(e.nome), S.usuarios.filter(u => u.empresas?.includes(e.id)).length, tag(e.ativo === false ? 'vencido' : 'ok').replace(/>[a-z]+</, e.ativo === false ? '>bloqueado<' : '>ativo<'), btn('abrirCli', 'Abrir', 's', e.id) + ' ' + btn('exemploCli', 'Carregar exemplo', 'o s', e.id) + ' ' + btn('limparExemplo', 'Apagar exemplo', 'o s', e.id) + ' ' + btn('travaEmp', e.ativo === false ? 'Liberar' : 'Bloquear', e.ativo === false ? 'g s' : 'r s', e.id) + ' ' + btn('editEmp', '✎', 'o s', e.id)]))}<p class="mut">Bloquear um cliente corta o acesso de todos os usuários dele. Os dados ficam guardados.</p></div>`;
   return kp + h + `<div class="card">${table(['Nome','E-mail','Cliente','Perfil','Situação',''], [...S.usuarios].sort(by('nome')).map(u => [esc(u.nome), esc(u.email), esc((u.empresas || []).map(nomeEmp).filter(Boolean).join(', ')), PAPEIS[u.papel]?.nome, u.ativo === false ? tag('vencido').replace('>vencido<', '>bloqueado<') : tag('ok').replace('>ok<', '>ativo<'), SUPER_ADMINS.includes(u.email) ? '' : btn('travaUser', u.ativo === false ? 'Liberar' : 'Bloquear', u.ativo === false ? 'g s' : 'r s', u.email)]))}<p class="mut">Para mudar permissões, abra o cliente e vá em Configurações › Usuários.</p></div>`;
 };
 ACT.abrirCli = id => { tela = 'dashboard'; abrirEmpresa(id); window.scrollTo(0, 0); };
@@ -1560,18 +1559,49 @@ function semear() {
   CENTROS.forEach(nome => save('centros', {id:'c_' + k(nome), nome}, true));
   if (!S.data.contas.length) save('contas', {id:'conta_caixa', nome:'Caixa', tipo:'Caixa', saldoInicial:0, dataSaldo:hoje().slice(0, 4) + '-01-01'}, true);
 }
-ACT.exemplo = () => {
-  if (S.data.lancamentos.length || S.data.lotes.length || S.data.socios.length) return toast('Só em empresa vazia. Crie uma empresa de teste.', true);
-  confirmar('Carregar dados de exemplo nesta empresa?', () => {
+const SENHA_EXEMPLO = '123456';          // trava contra toque sem querer
+const COLS_EX = ['lancamentos','movSocios','movAnimais','lotes','socios','contas'];
+function carregarExemplo() {
     semear();
     const m = mes(hoje()), d = (dia, off = 0) => mes(addMes(m + '-01', off)) + '-' + String(dia).padStart(2, '0');
-    save('contas', {id:'conta_banco', nome:'Banco', tipo:'Banco', saldoInicial:80000, dataSaldo:d(1)}, true);
-    [150000,100000,100000,100000].forEach((v, i) => { const s = save('socios', {nome:'Sócio 0' + (i+1), participacao:25, situacao:'Ativo', entrada:d(1,-8)}, true); save('movSocios', {socioId:s.id, tipo:'aporte', data:d(2,-8), valor:v, status:'realizado', contaId:'', finalidade:'Capital inicial', meses:[mes(d(2,-8))]}, true); });
-    const lote = save('lotes', {codigo:'Lote 001', sistema:'Recria e engorda', categoria:'Machos inteiros', sexo:'Macho', raca:'Nelore', qtdInicial:100, dataEntrada:addDias(d(1), -225), pesoEntrada:300, valorKg:14.8, valorCab:4440, valorTotal:444000, pesoSaida:580, rendimento:56, rendimentoEntrada:50, precoArroba:360, status:'Finalizado'}, true);
-    [['Nutrição','d_nutricao',160000],['Operacional','d_mao_de_obra',45000],['Sanidade','d_sanidade',6000],['Fretes e taxas','d_fretes',10000]].forEach(([n, c, v]) => save('lancamentos', {tipo:'despesa', descricao:n + ' - Lote 001', categoriaId:c, valor:v, competencia:addDias(d(1), -20), dataOperacao:addDias(d(1), -20), vencimento:d(1,6), loteId:lote.id, pagamentos:[], meses:[mes(addDias(d(1), -20))]}, true));
-    save('movAnimais', {id:'mv_ex', loteId:lote.id, tipo:'venda', data:d(1), qtd:100, pesoMedio:580, rendimento:56, precoArroba:360, valor:779520}, true);
-    save('lancamentos', {tipo:'receita', movId:'mv_ex', descricao:'Venda de 100 animais - Lote 001', categoriaId:'r_venda_para_frigorifico', valor:779520, competencia:d(1), dataOperacao:d(1), vencimento:d(28,1), loteId:lote.id, pagamentos:[], meses:[m]}, true);
+    save('contas', {exemplo:true, id:'conta_banco', nome:'Banco', tipo:'Banco', saldoInicial:80000, dataSaldo:d(1)}, true);
+    [150000,100000,100000,100000].forEach((v, i) => { const s = save('socios', {exemplo:true, nome:'Sócio 0' + (i+1), participacao:25, situacao:'Ativo', entrada:d(1,-8)}, true); save('movSocios', {exemplo:true, socioId:s.id, tipo:'aporte', data:d(2,-8), valor:v, status:'realizado', contaId:'', finalidade:'Capital inicial', meses:[mes(d(2,-8))]}, true); });
+    const lote = save('lotes', {exemplo:true, codigo:'Lote 001', sistema:'Recria e engorda', categoria:'Machos inteiros', sexo:'Macho', raca:'Nelore', qtdInicial:100, dataEntrada:addDias(d(1), -225), pesoEntrada:300, valorKg:14.8, valorCab:4440, valorTotal:444000, pesoSaida:580, rendimento:56, rendimentoEntrada:50, precoArroba:360, status:'Finalizado'}, true);
+    [['Nutrição','d_nutricao',160000],['Operacional','d_mao_de_obra',45000],['Sanidade','d_sanidade',6000],['Fretes e taxas','d_fretes',10000]].forEach(([n, c, v]) => save('lancamentos', {exemplo:true, tipo:'despesa', descricao:n + ' - Lote 001', categoriaId:c, valor:v, competencia:addDias(d(1), -20), dataOperacao:addDias(d(1), -20), vencimento:d(1,6), loteId:lote.id, pagamentos:[], meses:[mes(addDias(d(1), -20))]}, true));
+    save('movAnimais', {exemplo:true, id:'mv_ex', loteId:lote.id, tipo:'venda', data:d(1), qtd:100, pesoMedio:580, rendimento:56, precoArroba:360, valor:779520}, true);
+    save('lancamentos', {exemplo:true, tipo:'receita', movId:'mv_ex', descricao:'Venda de 100 animais - Lote 001', categoriaId:'r_venda_para_frigorifico', valor:779520, competencia:d(1), dataOperacao:d(1), vencimento:d(28,1), loteId:lote.id, pagamentos:[], meses:[m]}, true);
     toast('Exemplo carregado. O Lote 001 deve mostrar lucro de R$ 114.520,00.');
+}
+// abre o cliente e espera os dados dele antes de conferir
+async function abrirEAguardar(id) {
+  abrirEmpresa(id);
+  if (!LOCAL) await Promise.all(['categorias','centros','contas','socios','movSocios','lotes','movAnimais','lancamentos','transferencias','fechamento'].map(async c => { S.data[c] = (await colRef(c).get()).docs.map(d => d.data()); }));
+}
+const comSenha = (titulo, fn) => form(titulo, [{k:'senha', l:'Senha de confirmação', t:'password', req:true, full:true}], {}, async d => {
+  if (d.senha !== SENHA_EXEMPLO) { toast('Senha incorreta.', true); return false; }
+  await fn();
+});
+ACT.exemploCli = id => {
+  const e = S.empresas.find(x => x.id === id);
+  comSenha('Carregar dados de exemplo em ' + esc(e.nome), async () => {
+    await abrirEAguardar(id);
+    if (S.data.lancamentos.length || S.data.lotes.length || S.data.socios.length) return toast(e.nome + ' já tem dados. O exemplo só entra em cliente vazio.', true);
+    carregarExemplo(); toast('Exemplo carregado em ' + e.nome + '.');
+  });
+};
+ACT.limparExemplo = id => {
+  const e = S.empresas.find(x => x.id === id);
+  comSenha('Apagar os dados de exemplo de ' + esc(e.nome), async () => {
+    await abrirEAguardar(id);
+    const ex = COLS_EX.flatMap(c => S.data[c].filter(x => x.exemplo).map(x => [c, x]));
+    if (!ex.length) return toast('Este cliente não tem dados de exemplo.', true);
+    // não apaga se o cliente já lançou algo em cima do exemplo
+    const ids = new Set(ex.map(x => x[1].id));
+    const usa = ['lancamentos','movSocios','movAnimais','transferencias'].some(c => S.data[c].some(x => !x.exemplo && [x.loteId, x.contaId, x.socioId, x.de, x.para, ...(x.pagamentos || []).map(p => p.contaId)].some(i => ids.has(i))));
+    if (usa || ex.some(([, x]) => (x.pagamentos || []).some(p => !ids.has(p.contaId)))) return toast('Há lançamentos do cliente ligados ao exemplo. Exclua-os antes.', true);
+    if (bloqueado(...ex.flatMap(([, x]) => (x.meses || []).map(m => m + '-01')))) return;
+    ex.forEach(([c, x]) => remove(c, x.id, true));
+    audit('apagou exemplo', 'empresa', {id, nome:e.nome}); toast('Dados de exemplo apagados.');
   });
 };
 
